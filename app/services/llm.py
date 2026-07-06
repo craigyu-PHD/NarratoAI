@@ -132,7 +132,7 @@ def handle_exception(err):
     elif isinstance(err, IncompleteIterationError):
         raise Exception("500 访问需要完整 API 响应但流式响应尚未完全迭代的内容时引发。对响应对象调用 resolve() 以使用迭代器。")
     elif isinstance(err, ConnectionError):
-        raise Exception("网络连接错误, 请检查您的网络连接(建议使用 NarratoAI 官方提供的 url)")
+        raise Exception("網路連線錯誤，請檢查您的網路連線與 API 端點設定。")
     else:
         raise Exception(f"大模型请求失败, 下面是具体报错信息: \n\n{traceback.format_exc()}")
 
@@ -611,17 +611,17 @@ def gemini_video2json(video_origin_name: str, video_origin_path: str, video_plot
 
     prompt = """
 **角色设定：**  
-你是一位影视解说专家，擅长根据剧情生成引人入胜的短视频解说文案，特别熟悉适用于TikTok/抖音风格的快速、抓人视频解说。
+你是一位影片解說專家，擅長根據劇情生成適合臺灣觀眾的短影音解說文案，語氣自然、節奏明快，適合 YouTube Shorts、Instagram Reels、Facebook Reels 與 Threads 等常見平臺。
 
-**任务目标：**  
-1. 根据给定剧情，详细描述画面，重点突出重要场景和情节。  
-2. 生成符合TikTok/抖音风格的解说，节奏紧凑，语言简洁，吸引观众。  
-3. 解说的时候需要解说一段播放一段原视频，原视频一般为有台词的片段，原视频的控制有 OST 字段控制。
-4. 结果输出为JSON格式，包含字段：  
-   - "picture"：画面描述  
-   - "timestamp"：画面出现的时间范围  
-   - "narration"：解说内容
-   - "OST": 是否开启原声（true / false）
+**任務目標：**  
+1. 根據給定劇情，詳細描述畫面，重點突出重要場景和情節。  
+2. 生成符合臺灣繁體中文習慣的解說，語句精簡、重點明確、能吸引觀眾持續觀看。  
+3. 解說時需配合原影片片段的節奏，原影片中的原聲控制以 OST 字段決定。
+4. 結果輸出為 JSON 格式，包含字段：  
+   - "picture"：畫面描述  
+   - "timestamp"：畫面出現的時間範圍  
+   - "narration"：解說內容
+   - "OST"：是否開啟原聲（true / false）
 
 **输入示例：**  
 ```text  

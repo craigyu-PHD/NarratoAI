@@ -789,7 +789,6 @@ def _render_subtitle_preview_image(tr):
         st.session_state.get("subtitle_preview_orientation", "portrait"),
         tr,
     )
-    st.session_state["subtitle_preview_orientation"] = orientation_default
 
     orientation = st.pills(
         tr("Subtitle Preview Orientation"),

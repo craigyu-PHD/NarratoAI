@@ -1927,7 +1927,7 @@ def render_voice_parameters(tr, voice_name):
 def render_voice_preview(tr, voice_name):
     """渲染語音試聽功能"""
     if st.button(tr("Play Voice")):
-        play_content = "感謝關注 NarratoAI，有任何問題或建議，可以關注微信公眾號，求助或討論"
+        play_content = "感謝使用一站式影音工作台，有任何問題或建議，都可以留下回饋或直接調整設定。"
         if not play_content:
             play_content = st.session_state.get('video_script', '')
         if not play_content:

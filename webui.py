@@ -15,17 +15,22 @@ from app.utils import ffmpeg_utils
 from app.models import const
 from app.models.schema import VideoClipParams, VideoAspect
 
+APP_NAME = "一站式影音工作台"
+APP_SUBTITLE = "臺灣繁中版"
+APP_SUPPORT_URL = "https://github.com/craigyu-PHD/NarratoAI"
+DEFAULT_DRAFT_PREFIX = "TWVideo_"
 
 # 初始化配置 - 必須是第一個 Streamlit 命令
 st.set_page_config(
-    page_title="NarratoAI｜繁體中文",
+    page_title=f"{APP_NAME}｜{APP_SUBTITLE}",
     page_icon="📽️",
     layout="wide",
     initial_sidebar_state="auto",
     menu_items={
-        "Report a bug": "https://github.com/linyqh/NarratoAI/issues",
-        'About': f"# Narrato:blue[AI] :sunglasses: 📽️ \n #### 版本：v{config.project_version} \n "
-                 f"自動化影視解說影片詳情請移步：https://github.com/linyqh/NarratoAI"
+        "Report a bug": f"{APP_SUPPORT_URL}/issues",
+        'About': f"# {APP_NAME} :sunglasses: 📽️ \n #### 版本：v{config.project_version} \n "
+                 f"以台灣常用社群平台與繁體中文介面為預設的一站式影音研究工具。\n\n"
+                 f"專案與說明：{APP_SUPPORT_URL}"
     },
 )
 
@@ -48,13 +53,27 @@ div[data-testid="stFileUploaderDropzoneInstructions"] {
 }
 
 div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"] {
+    position: relative;
+    color: transparent !important;
     font-size: 0 !important;
     line-height: 0 !important;
 }
 
+div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"] span,
+div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"] svg {
+    color: transparent !important;
+    fill: transparent !important;
+}
+
 div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"]::after {
     content: "瀏覽檔案";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 0.875rem;
+    color: #ffffff;
     line-height: 1.2;
 }
 </style>
@@ -492,7 +511,7 @@ def get_jianying_export_params(draft_name=None) -> VideoClipParams:
         draft_name=(
             draft_name
             if draft_name is not None
-            else st.session_state.get('draft_name_input', f"NarratoAI_{int(time.time())}")
+            else st.session_state.get('draft_name_input', f"{DEFAULT_DRAFT_PREFIX}{int(time.time())}")
         )
     )
 
@@ -596,7 +615,7 @@ def _render_jianying_export_dialog():
         draft_name = st.text_input(
             tr("Jianying draft name"),
             key="draft_name_input",
-            placeholder="NarratoAI_",
+            placeholder=DEFAULT_DRAFT_PREFIX,
         )
 
         error = st.session_state.get('jianying_export_error')
@@ -687,7 +706,7 @@ def render_export_jianying_button():
         
         st.session_state['jianying_export_result'] = None
         st.session_state['jianying_export_error'] = None
-        st.session_state['draft_name_input'] = f"NarratoAI_{int(time.time())}"
+        st.session_state['draft_name_input'] = f"{DEFAULT_DRAFT_PREFIX}{int(time.time())}"
         _render_jianying_export_dialog()
     
     _render_jianying_export_status()
@@ -733,7 +752,8 @@ def main():
     except Exception as e:
         logger.warning(f"資源初始化時出現警告: {e}")
 
-    st.title("NarratoAI：一站式影音")
+    st.title(APP_NAME)
+    st.caption("以台灣繁體中文介面與社群平台格式為預設，適合研究、試作與後續客製化。")
     st.write(get_help_text())
 
     # 首先渲染不依賴PyTorch的UI部分

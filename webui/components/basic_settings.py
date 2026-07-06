@@ -307,30 +307,20 @@ def render_generation_settings(tr):
 def render_language_settings(tr):
     st.subheader(tr("Language"))
 
-    """渲染語言設定"""
-    system_locale = normalize_ui_language_code(utils.get_system_locale())
     i18n_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "i18n")
     locales = utils.load_locales(i18n_dir)
-    current_language = normalize_ui_language_code(st.session_state.get('ui_language', system_locale))
+    display_languages = [f"zh - {locales.get('zh', {}).get('Language', '繁體中文（臺灣）')}"]
 
-    display_languages = []
-    selected_index = 0
-    for i, code in enumerate(locales.keys()):
-        display_languages.append(f"{code} - {locales[code].get('Language')}")
-        if normalize_ui_language_code(code) == current_language:
-            selected_index = i
-
-    selected_language = st.selectbox(
+    st.selectbox(
         tr("Language"),
         options=display_languages,
-        index=selected_index
+        index=0,
+        disabled=True,
     )
 
-    if selected_language:
-        code = selected_language.split(" - ")[0].strip()
-        normalized_code = normalize_ui_language_code(code)
-        st.session_state['ui_language'] = normalized_code
-        config.ui['language'] = normalized_code
+    st.caption("目前已鎖定繁體中文（臺灣）介面，避免混入英文選項。")
+    st.session_state['ui_language'] = "zh"
+    config.ui['language'] = "zh"
 
 
 def render_proxy_settings(tr):
