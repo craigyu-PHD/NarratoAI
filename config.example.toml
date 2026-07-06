@@ -245,13 +245,13 @@
     tts_engine = "indextts"
 
     # Edge TTS 配置
-    edge_voice_name = "zh-CN-XiaoyiNeural-Female"
+    edge_voice_name = "zh-TW-HsiaoChenNeural-Female"
     edge_volume = 80
     edge_rate = 1.0
     edge_pitch = 0
 
     # Azure Speech Services 配置
-    azure_voice_name = "zh-CN-XiaoyiNeural-Female"
+    azure_voice_name = "zh-TW-HsiaoChenNeural"
     azure_volume = 80
     azure_rate = 1.0
     azure_pitch = 0

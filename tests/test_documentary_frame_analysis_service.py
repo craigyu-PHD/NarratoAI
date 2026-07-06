@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 import os
 from tempfile import TemporaryDirectory

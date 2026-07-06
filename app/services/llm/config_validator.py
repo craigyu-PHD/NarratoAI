@@ -3,6 +3,7 @@ LLM服务配置验证器
 
 验证大模型服务的配置是否正确，并提供配置建议
 """
+from __future__ import annotations
 
 from typing import Dict, List, Any, Optional
 from loguru import logger

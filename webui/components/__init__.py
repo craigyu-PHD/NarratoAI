@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from .basic_settings import render_basic_settings
 from .script_settings import render_script_panel
 from .video_settings import render_video_panel

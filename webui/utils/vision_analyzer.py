@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from typing import List, Dict, Any, Optional
 from app.utils import gemini_analyzer, qwenvl_analyzer

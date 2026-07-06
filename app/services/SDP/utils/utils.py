@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # 公共方法
 import json
 import requests  # 新增

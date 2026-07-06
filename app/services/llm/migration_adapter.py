@@ -3,6 +3,7 @@
 
 为现有代码提供向后兼容的接口，方便逐步迁移到新的LLM服务架构
 """
+from __future__ import annotations
 
 import asyncio
 from typing import List, Dict, Any, Optional, Union

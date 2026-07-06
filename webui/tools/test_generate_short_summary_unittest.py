@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 
 from webui.tools.generate_short_summary import _format_progress_status, parse_and_fix_json

@@ -1,6 +1,8 @@
 """
 定义项目中使用的数据类型
 """
+from __future__ import annotations
+
 from typing import List, Dict, Optional
 from dataclasses import dataclass
 

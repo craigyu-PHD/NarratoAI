@@ -11,6 +11,7 @@ TwelveLabs 视觉模型提供商实现
 这是一个**可选**的视觉提供商：仅当 `vision_llm_provider = "twelvelabs"` 时才会启用，
 默认行为保持不变。未配置 TwelveLabs API Key 时，整套流程与之前完全一致。
 """
+from __future__ import annotations
 
 import asyncio
 import os

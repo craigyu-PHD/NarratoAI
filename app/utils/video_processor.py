@@ -10,6 +10,7 @@
 
 不依赖OpenCV和sklearn等库，只使用ffmpeg作为外部依赖，降低了安装和使用的复杂度。
 """
+from __future__ import annotations
 
 import os
 import re

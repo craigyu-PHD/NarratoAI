@@ -3,6 +3,7 @@ OpenAI 兼容接口集成测试脚本
 
 用于快速检查统一 LLM Provider 是否注册成功。
 """
+from __future__ import annotations
 
 from loguru import logger
 

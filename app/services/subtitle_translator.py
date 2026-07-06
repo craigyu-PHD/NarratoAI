@@ -239,7 +239,7 @@ def _render_translated_srt(blocks, translations: dict[int, str]) -> str:
 def translate_srt_content(
     srt_content: str,
     *,
-    target_language: str = "中文",
+    target_language: str = "繁體中文",
     provider: str = "",
     api_key: str = "",
     base_url: str = "",
@@ -248,7 +248,7 @@ def translate_srt_content(
     max_workers: int | None = None,
     progress_callback: TranslationProgressCallback | None = None,
 ) -> str:
-    target_language = str(target_language or "").strip() or "中文"
+    target_language = str(target_language or "").strip() or "繁體中文"
     blocks = parse_srt_blocks(srt_content)
     _ensure_llm_providers_registered()
 
@@ -343,7 +343,7 @@ def translate_subtitle_file(
     subtitle_file: str,
     output_file: str = "",
     *,
-    target_language: str = "中文",
+    target_language: str = "繁體中文",
     provider: str = "",
     api_key: str = "",
     base_url: str = "",

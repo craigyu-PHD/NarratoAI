@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 
 from webui.components.system_settings import clear_application_cache

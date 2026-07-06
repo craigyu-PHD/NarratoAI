@@ -1,6 +1,8 @@
 """
 NarratoAI WebUI Package
 """
+from __future__ import annotations
+
 from webui.config.settings import config
 from webui.components import (
     basic_settings,

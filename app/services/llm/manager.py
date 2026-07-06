@@ -3,6 +3,7 @@
 
 统一管理所有大模型服务提供商，提供简单的工厂方法来创建和获取服务实例
 """
+from __future__ import annotations
 
 from typing import Dict, Type, Optional, Tuple
 from loguru import logger

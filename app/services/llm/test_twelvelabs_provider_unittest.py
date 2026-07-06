@@ -4,6 +4,7 @@
   并正确执行 max_tokens 下限、批次降级与 Asset 清理。
 - 可选 live 测试：仅在设置 TWELVELABS_API_KEY 时运行，验证真实 SDK 契约。
 """
+from __future__ import annotations
 
 import asyncio
 import os

@@ -3,6 +3,7 @@
 
 提供严格的输出格式验证机制，确保大模型输出符合预期格式
 """
+from __future__ import annotations
 
 import json
 import re

@@ -4,6 +4,7 @@
 定义了大模型服务中可能出现的各种异常类型，
 提供统一的错误处理机制
 """
+from __future__ import annotations
 
 from typing import Optional, Dict, Any
 

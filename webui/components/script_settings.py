@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 import glob
 import json
@@ -36,65 +38,65 @@ SUMMARY_SCRIPT_MODES = {MODE_SHORT_SUMMARY, MODE_FILM_SUMMARY}
 VIDEO_UPLOAD_TYPES = ["mp4", "mov", "avi", "flv", "mkv", "mpeg4"]
 VIDEO_GLOB_PATTERNS = [f"*.{suffix}" for suffix in VIDEO_UPLOAD_TYPES]
 SHORT_DRAMA_NARRATION_LANGUAGE_OPTIONS = [
-    ("zh-CN", "简体中文（中国）"),
-    ("en-US", "英语（美国）"),
-    ("ja-JP", "日语（日本）"),
-    ("ko-KR", "韩语（韩国）"),
-    ("fr-FR", "法语（法国）"),
-    ("de-DE", "德语（德国）"),
-    ("es-ES", "西班牙语（西班牙）"),
-    ("pt-BR", "葡萄牙语（巴西）"),
-    ("ru-RU", "俄语（俄罗斯）"),
-    ("custom", "自定义"),
+    ("zh-TW", "繁體中文（臺灣）"),
+    ("en-US", "英語（美國）"),
+    ("ja-JP", "日語（日本）"),
+    ("ko-KR", "韓語（韓國）"),
+    ("fr-FR", "法語（法國）"),
+    ("de-DE", "德語（德國）"),
+    ("es-ES", "西班牙語（西班牙）"),
+    ("pt-BR", "葡萄牙語（巴西）"),
+    ("ru-RU", "俄語（俄羅斯）"),
+    ("custom", "自定義"),
 ]
 SHORT_DRAMA_NARRATION_LANGUAGE_VALUES = {
-    "zh-CN": "简体中文（中国）",
-    "en-US": "英语（美国）",
-    "ja-JP": "日语（日本）",
-    "ko-KR": "韩语（韩国）",
-    "fr-FR": "法语（法国）",
-    "de-DE": "德语（德国）",
-    "es-ES": "西班牙语（西班牙）",
-    "pt-BR": "葡萄牙语（巴西）",
-    "ru-RU": "俄语（俄罗斯）",
+    "zh-TW": "繁體中文（臺灣）",
+    "en-US": "英語（美國）",
+    "ja-JP": "日語（日本）",
+    "ko-KR": "韓語（韓國）",
+    "fr-FR": "法語（法國）",
+    "de-DE": "德語（德國）",
+    "es-ES": "西班牙語（西班牙）",
+    "pt-BR": "葡萄牙語（巴西）",
+    "ru-RU": "俄語（俄羅斯）",
 }
 SHORT_DRAMA_TYPE_OPTIONS = [
-    ("counterattack", "逆袭/复仇"),
-    ("ceo_romance", "霸总/甜宠"),
-    ("family", "家庭伦理"),
-    ("costume", "古装/权谋"),
-    ("suspense", "悬疑/犯罪"),
+    ("counterattack", "逆襲/復仇"),
+    ("ceo_romance", "霸總/甜寵"),
+    ("family", "家庭倫理"),
+    ("costume", "古裝/權謀"),
+    ("suspense", "懸疑/犯罪"),
     ("urban_emotion", "都市情感"),
-    ("period_rural", "年代/乡村"),
-    ("custom", "自定义"),
+    ("period_rural", "年代/鄉村"),
+    ("custom", "自定義"),
 ]
 SHORT_DRAMA_TYPE_VALUES = {
-    "counterattack": "逆袭/复仇",
-    "ceo_romance": "霸总/甜宠",
-    "family": "家庭伦理",
-    "costume": "古装/权谋",
-    "suspense": "悬疑/犯罪",
+    "counterattack": "逆襲/復仇",
+    "ceo_romance": "霸總/甜寵",
+    "family": "家庭倫理",
+    "costume": "古裝/權謀",
+    "suspense": "懸疑/犯罪",
     "urban_emotion": "都市情感",
-    "period_rural": "年代/乡村",
+    "period_rural": "年代/鄉村",
 }
 FILM_TV_TYPE_OPTIONS = [
-    ("drama_emotion", "剧情/情感"),
-    ("suspense_crime", "悬疑/犯罪"),
-    ("action_adventure", "动作/冒险"),
-    ("comedy_light", "喜剧/轻松"),
+    ("drama_emotion", "劇情/情感"),
+    ("suspense_crime", "懸疑/犯罪"),
+    ("action_adventure", "動作/冒險"),
+    ("comedy_light", "喜劇/輕鬆"),
     ("sci_fi_fantasy", "科幻/奇幻"),
-    ("history_war", "历史/战争"),
-    ("horror_thriller", "恐怖/惊悚"),
-    ("custom", "自定义"),
+    ("history_war", "歷史/戰爭"),
+    ("horror_thriller", "恐怖/驚悚"),
+    ("custom", "自定義"),
 ]
 FILM_TV_TYPE_VALUES = {
-    "drama_emotion": "剧情/情感",
-    "suspense_crime": "悬疑/犯罪",
-    "action_adventure": "动作/冒险",
-    "comedy_light": "喜剧/轻松",
+    "drama_emotion": "劇情/情感",
+    "suspense_crime": "懸疑/犯罪",
+    "action_adventure": "動作/冒險",
+    "comedy_light": "喜劇/輕鬆",
     "sci_fi_fantasy": "科幻/奇幻",
-    "history_war": "历史/战争",
-    "horror_thriller": "恐怖/惊悚",
+    "history_war": "歷史/戰爭",
+    "horror_thriller": "恐怖/驚悚",
 }
 SHORT_DRAMA_ORIGINAL_SOUND_RATIO_OPTIONS = list(range(0, 100, 10))
 SUMMARY_MODE_CONFIGS = {
@@ -103,36 +105,36 @@ SUMMARY_MODE_CONFIGS = {
         "session_prefix": "film_tv",
         "prompt_category": FILM_TV_PROMPT_CATEGORY,
         "search_keywords": FILM_TV_SEARCH_KEYWORDS,
-        "web_search_context_description": "影视作品名称、人物关系、剧情背景和公开剧情梗概",
+        "web_search_context_description": "影視作品名稱、人物關係、劇情背景和公開劇情梗概",
         "empty_title_message_key": "Please enter film/tv title before web search",
-        "title_label_key": "影视名称",
-        "type_label_key": "影视类型",
-        "custom_type_label_key": "自定义影视类型",
-        "custom_type_placeholder_key": "例如：悬疑犯罪",
-        "custom_type_empty_key": "请输入自定义影视类型",
-        "narration_copy_label_key": "影视解说文案",
+        "title_label_key": "影視名稱",
+        "type_label_key": "影視型別",
+        "custom_type_label_key": "自定義影視型別",
+        "custom_type_placeholder_key": "例如：懸疑犯罪",
+        "custom_type_empty_key": "請輸入自定義影視型別",
+        "narration_copy_label_key": "影視解說文案",
         "type_options": FILM_TV_TYPE_OPTIONS,
         "type_values": FILM_TV_TYPE_VALUES,
         "default_type": "drama_emotion",
-        "default_type_value": "剧情/情感",
+        "default_type_value": "劇情/情感",
     },
     MODE_SHORT_SUMMARY: {
         "mode_label_key": "Short Drama Summary",
         "session_prefix": "short_drama",
         "prompt_category": SHORT_DRAMA_PROMPT_CATEGORY,
         "search_keywords": SHORT_DRAMA_SEARCH_KEYWORDS,
-        "web_search_context_description": "短剧名称、人物关系、剧情背景和公开剧情梗概",
+        "web_search_context_description": "短劇名稱、人物關係、劇情背景和公開劇情梗概",
         "empty_title_message_key": "Please enter short drama name before web search",
-        "title_label_key": "短剧名称",
-        "type_label_key": "短剧类型",
-        "custom_type_label_key": "自定义短剧类型",
-        "custom_type_placeholder_key": "例如：豪门虐恋",
-        "custom_type_empty_key": "请输入自定义短剧类型",
-        "narration_copy_label_key": "短剧解说文案",
+        "title_label_key": "短劇名稱",
+        "type_label_key": "短劇型別",
+        "custom_type_label_key": "自定義短劇型別",
+        "custom_type_placeholder_key": "例如：豪門虐戀",
+        "custom_type_empty_key": "請輸入自定義短劇型別",
+        "narration_copy_label_key": "短劇解說文案",
         "type_options": SHORT_DRAMA_TYPE_OPTIONS,
         "type_values": SHORT_DRAMA_TYPE_VALUES,
         "default_type": "counterattack",
-        "default_type_value": "逆袭/复仇",
+        "default_type_value": "逆襲/復仇",
     },
 }
 
@@ -234,11 +236,11 @@ def _build_combined_subtitle_content(subtitle_paths, video_paths=None):
         video_path = video_paths[index - 1] if index <= len(video_paths) else ""
         if video_path:
             header = (
-                f"# 视频 {index}: {os.path.basename(video_path)}\n"
-                f"字幕文件: {os.path.basename(subtitle_path)}"
+                f"# 影片 {index}: {os.path.basename(video_path)}\n"
+                f"字幕檔案: {os.path.basename(subtitle_path)}"
             )
         else:
-            header = f"# 视频 {index}\n字幕文件: {os.path.basename(subtitle_path)}"
+            header = f"# 影片 {index}\n字幕檔案: {os.path.basename(subtitle_path)}"
         sections.append(f"{header}\n{content}".strip())
     return "\n\n".join(sections), subtitle_contents
 
@@ -289,14 +291,14 @@ def _summary_state_key(summary_config, suffix):
 def _resolve_summary_narration_language(summary_config):
     selected_language = st.session_state.get(
         _summary_state_key(summary_config, "narration_language_option"),
-        "zh-CN",
+        "zh-TW",
     )
     custom_language = str(
         st.session_state.get(_summary_state_key(summary_config, "custom_narration_language"), "") or ""
     ).strip()
     if selected_language == "custom" and custom_language:
         return custom_language
-    return SHORT_DRAMA_NARRATION_LANGUAGE_VALUES.get(selected_language, "简体中文（中国）")
+    return SHORT_DRAMA_NARRATION_LANGUAGE_VALUES.get(selected_language, "繁體中文（臺灣）")
 
 
 def _resolve_summary_type(summary_config):
@@ -321,41 +323,41 @@ def _resolve_short_drama_type():
 
 
 def render_script_panel(tr):
-    """渲染脚本配置面板"""
+    """渲染指令碼配置面板"""
     with st.container(border=True):
         st.write(tr("Video Script Configuration"))
         params = VideoClipParams()
 
-        # 渲染脚本文件选择
+        # 渲染指令碼檔案選擇
         render_script_file(tr, params)
 
-        # 渲染视频文件选择
+        # 渲染影片檔案選擇
         render_video_file(tr, params)
 
-        # 获取当前选择的脚本类型
+        # 獲取當前選擇的指令碼型別
         script_path = st.session_state.get('video_clip_json_path', '')
 
-        # 根据脚本类型显示不同的布局
+        # 根據指令碼型別顯示不同的佈局
         if script_path == "auto":
-            # 画面解说
+            # 畫面解說
             render_video_details(tr)
         elif script_path == "short":
-            # 短剧混剪
+            # 短劇混剪
             render_short_generate_options(tr)
         elif script_path in SUMMARY_SCRIPT_MODES:
-            # 影视解说 / 短剧解说
+            # 影視解說 / 短劇解說
             summary_narration_panel(tr, _summary_mode_config(script_path))
         else:
-            # 默认为空
+            # 預設為空
             pass
 
-        # 渲染脚本操作按钮
+        # 渲染指令碼操作按鈕
         render_script_buttons(tr, params)
 
 
 def render_script_file(tr, params):
-    """渲染脚本文件选择"""
-    # 模式选项映射，按工作流优先级展示
+    """渲染指令碼檔案選擇"""
+    # 模式選項對映，按工作流優先順序展示
     mode_options = {
         tr("Film TV Narration"): MODE_FILM_SUMMARY,
         tr("Short Drama Summary"): MODE_SHORT_SUMMARY,
@@ -364,10 +366,10 @@ def render_script_file(tr, params):
         tr("Select/Upload Script"): MODE_FILE,
     }
     
-    # 获取当前状态
+    # 獲取當前狀態
     current_path = st.session_state.get('video_clip_json_path', '')
     
-    # 确定当前选中的模式索引
+    # 確定當前選中的模式索引
     default_index = 0
     mode_keys = list(mode_options.keys())
     
@@ -384,7 +386,7 @@ def render_script_file(tr, params):
     else:
         default_index = 0
 
-    # 1. 渲染功能选择组件
+    # 1. 渲染功能選擇元件
     default_mode_label = mode_keys[default_index]
     default_mode = mode_options[default_mode_label]
 
@@ -399,12 +401,12 @@ def render_script_file(tr, params):
     elif mode_options[st.session_state['script_mode_selection']] != default_mode:
         st.session_state['script_mode_selection'] = default_mode_label
     
-    # 定义回调函数来处理状态更新
+    # 定義回撥函式來處理狀態更新
     def update_script_mode():
-        # 获取当前选中的标签
+        # 獲取當前選中的標籤
         selected_label = st.session_state.script_mode_selection
         if selected_label:
-            # 更新实际的 path 状态
+            # 更新實際的 path 狀態
             new_mode = mode_options[selected_label]
             st.session_state.video_clip_json_path = new_mode
             params.video_clip_json_path = new_mode
@@ -412,7 +414,7 @@ def render_script_file(tr, params):
             st.session_state.video_clip_json_path = default_mode
             params.video_clip_json_path = default_mode
 
-    # 渲染组件
+    # 渲染元件
     selected_mode_label = st.selectbox(
         tr("Video Type"),
         options=mode_keys,
@@ -421,21 +423,21 @@ def render_script_file(tr, params):
         on_change=update_script_mode,
     )
     
-    # 处理旧状态为空的兜底情况
+    # 處理舊狀態為空的兜底情況
     if not selected_mode_label:
         selected_mode_label = default_mode_label
         
     selected_mode = mode_options[selected_mode_label]
 
-    # 2. 根据选择的模式处理逻辑
+    # 2. 根據選擇的模式處理邏輯
     if selected_mode == MODE_FILE:
-        # --- 文件选择模式 ---
+        # --- 檔案選擇模式 ---
         script_list = [
             (tr("None"), ""),
             (tr("Upload Script"), "upload_script")
         ]
 
-        # 获取已有脚本文件
+        # 獲取已有指令碼檔案
         suffix = "*.json"
         script_dir = utils.script_dir()
         files = glob.glob(os.path.join(script_dir, suffix))
@@ -453,8 +455,8 @@ def render_script_file(tr, params):
             display_name = file['file'].replace(config.root_dir, "")
             script_list.append((display_name, file['file']))
 
-        # 找到保存的脚本文件在列表中的索引
-        # 如果当前path是特殊值(auto/short/summary/film_summary)，则重置为空
+        # 找到儲存的指令碼檔案在列表中的索引
+        # 如果當前path是特殊值(auto/short/summary/film_summary)，則重置為空
         saved_script_path = (
             current_path
             if current_path not in [MODE_FILE, MODE_AUTO, MODE_SHORT, MODE_SHORT_SUMMARY, MODE_FILM_SUMMARY]
@@ -467,7 +469,7 @@ def render_script_file(tr, params):
                 selected_index = i
                 break
 
-        # 用 session_state 作为 selectbox 的唯一来源，避免同时传默认 index 和设置 key 状态。
+        # 用 session_state 作為 selectbox 的唯一來源，避免同時傳預設 index 和設定 key 狀態。
         if (
             "script_file_selection" not in st.session_state
             or st.session_state["script_file_selection"] >= len(script_list)
@@ -485,16 +487,16 @@ def render_script_file(tr, params):
         )
 
         script_path = script_list[selected_script_index][1]
-        # 只有当用户实际选择了脚本时才更新路径，避免覆盖已保存的路径
+        # 只有當使用者實際選擇了指令碼時才更新路徑，避免覆蓋已儲存的路徑
         if script_path:
             st.session_state['video_clip_json_path'] = script_path
             params.video_clip_json_path = script_path
         elif saved_script_path:
-            # 如果用户选择了 "None" 但之前有保存的脚本，保持原有路径
+            # 如果使用者選擇了 "None" 但之前有儲存的指令碼，保持原有路徑
             st.session_state['video_clip_json_path'] = saved_script_path
             params.video_clip_json_path = saved_script_path
 
-        # 处理脚本上传
+        # 處理指令碼上傳
         if script_path == "upload_script":
             uploaded_file = st.file_uploader(
                 tr("Upload Script File"),
@@ -504,26 +506,26 @@ def render_script_file(tr, params):
 
             if uploaded_file is not None:
                 try:
-                    # 读取上传的JSON内容并验证格式
+                    # 讀取上傳的JSON內容並驗證格式
                     script_content = uploaded_file.read().decode('utf-8')
                     json_data = json.loads(script_content)
 
-                    # 保存到脚本目录
+                    # 儲存到指令碼目錄
                     safe_filename = os.path.basename(uploaded_file.name)
                     script_file_path = os.path.join(script_dir, safe_filename)
                     file_name, file_extension = os.path.splitext(safe_filename)
 
-                    # 如果文件已存在,添加时间戳
+                    # 如果檔案已存在,新增時間戳
                     if os.path.exists(script_file_path):
                         timestamp = time.strftime("%Y%m%d%H%M%S")
                         file_name_with_timestamp = f"{file_name}_{timestamp}"
                         script_file_path = os.path.join(script_dir, file_name_with_timestamp + file_extension)
 
-                    # 写入文件
+                    # 寫入檔案
                     with open(script_file_path, "w", encoding='utf-8') as f:
                         json.dump(json_data, f, ensure_ascii=False, indent=2)
 
-                    # 更新状态
+                    # 更新狀態
                     st.success(tr("Script Uploaded Successfully"))
                     st.session_state['video_clip_json_path'] = script_file_path
                     params.video_clip_json_path = script_file_path
@@ -541,7 +543,7 @@ def render_script_file(tr, params):
 
 
 def render_video_file(tr, params):
-    """渲染视频文件选择"""
+    """渲染影片檔案選擇"""
     source_options = {
         tr("Upload Local Files"): "upload",
         tr("Select from resource directory"): "resource",
@@ -664,8 +666,8 @@ def render_video_file(tr, params):
 
 def render_short_generate_options(tr):
     """
-    渲染Short Generate模式下的特殊选项
-    在Short Generate模式下，替换原有的输入框为自定义片段选项
+    渲染Short Generate模式下的特殊選項
+    在Short Generate模式下，替換原有的輸入框為自定義片段選項
     """
     summary_config = SUMMARY_MODE_CONFIGS[MODE_SHORT_SUMMARY]
     summary_narration_panel(tr, summary_config)
@@ -696,18 +698,18 @@ def render_short_generate_options(tr):
         option_index += 1
     with option_cols[option_index]:
         custom_clips = st.number_input(
-            tr("自定义片段"),
+            tr("自定義片段"),
             min_value=1,
             max_value=20,
             value=st.session_state.get('custom_clips', 5),
-            help=tr("设置需要生成的短视频片段数量"),
+            help=tr("設定需要生成的短影片片段數量"),
             key="custom_clips_input"
         )
     st.session_state['custom_clips'] = custom_clips
 
 
 def render_video_details(tr):
-    """画面解说 渲染视频主题和提示词"""
+    """畫面解說 渲染影片主題和提示詞"""
     video_theme = st.text_input(tr("Video Theme"))
     custom_prompt = st.text_area(
         tr("Generation Prompt"),
@@ -715,7 +717,7 @@ def render_video_details(tr):
         help=tr("Custom prompt for LLM, leave empty to use default prompt"),
         height=180
     )
-    # 非短视频模式下显示原有的三个输入框
+    # 非短影片模式下顯示原有的三個輸入框
     input_cols = st.columns(2)
 
     with input_cols[0]:
@@ -741,8 +743,8 @@ def render_video_details(tr):
 
 
 def summary_narration_panel(tr, summary_config):
-    """影视/短剧解说 渲染视频主题和提示词"""
-    # 检查是否已经处理过字幕文件
+    """影視/短劇解說 渲染影片主題和提示詞"""
+    # 檢查是否已經處理過字幕檔案
     if 'subtitle_file_processed' not in st.session_state:
         st.session_state['subtitle_file_processed'] = False
 
@@ -814,14 +816,14 @@ def summary_narration_panel(tr, summary_config):
         video_theme = st.text_input(tr(summary_config["title_label_key"]))
     with name_cols[1]:
         web_search_enabled = st.toggle(
-            tr("联网搜索"),
+            tr("聯網搜尋"),
             key=web_search_key,
             help=tr("Enable Web Search Help"),
             disabled=not current_subtitle_path,
         )
     with name_cols[2]:
         analyze_plot_clicked = st.button(
-            tr("剧情理解"),
+            tr("劇情理解"),
             key=plot_button_key,
             disabled=not current_subtitle_path,
             use_container_width=True,
@@ -876,7 +878,7 @@ def summary_narration_panel(tr, summary_config):
 
     if st.session_state.get(plot_analysis_key):
         st.text_area(
-            tr("剧情理解结果"),
+            tr("劇情理解結果"),
             key=plot_analysis_key,
             height=240,
         )
@@ -885,12 +887,12 @@ def summary_narration_panel(tr, summary_config):
 
 
 def short_drama_summary(tr):
-    """短剧解说 渲染视频主题和提示词"""
+    """短劇解說 渲染影片主題和提示詞"""
     return summary_narration_panel(tr, SUMMARY_MODE_CONFIGS[MODE_SHORT_SUMMARY])
 
 
 def render_subtitle_preview(tr):
-    """渲染可折叠的当前字幕预览；没有字幕时提示用户先转写或上传。"""
+    """渲染可摺疊的當前字幕預覽；沒有字幕時提示使用者先轉寫或上傳。"""
     subtitle_paths = _selected_subtitle_paths()
     subtitle_content = st.session_state.get('subtitle_content', '')
     subtitle_contents = st.session_state.get('subtitle_contents', {})
@@ -935,31 +937,31 @@ def render_subtitle_preview(tr):
 
 
 def render_subtitle_upload(tr):
-    """上传并保存用户提供的 SRT 字幕文件。"""
+    """上傳並儲存使用者提供的 SRT 字幕檔案。"""
     subtitle_dir_label = utils.subtitle_dir().replace(config.root_dir, ".")
     st.markdown(
-        f"**{tr('上传字幕文件')}**  "
+        f"**{tr('上傳字幕檔案')}**  "
         f":gray[{tr('Transcribed subtitles storage hint').format(path=subtitle_dir_label)}]"
     )
     subtitle_file = st.file_uploader(
-        tr("上传字幕文件"),
+        tr("上傳字幕檔案"),
         type=["srt"],
         accept_multiple_files=False,
-        key="subtitle_file_uploader",  # 添加唯一key
+        key="subtitle_file_uploader",  # 新增唯一key
         label_visibility="collapsed",
     )
     
-    # 显示当前已上传的字幕文件路径
+    # 顯示當前已上傳的字幕檔案路徑
     if 'subtitle_path' in st.session_state and st.session_state['subtitle_path']:
         st.info(tr("Uploaded subtitle").format(file=os.path.basename(st.session_state['subtitle_path'])))
-        if st.button(tr("清除已上传字幕")):
+        if st.button(tr("清除已上傳字幕")):
             _set_subtitle_state([])
             st.rerun()
     
-    # 只有当有文件上传且尚未处理时才执行处理逻辑
+    # 只有當有檔案上傳且尚未處理時才執行處理邏輯
     if subtitle_file is not None and not st.session_state['subtitle_file_processed']:
         try:
-            # 清理文件名，防止路径污染和路径遍历攻击
+            # 清理檔名，防止路徑汙染和路徑遍歷攻擊
             safe_filename = os.path.basename(subtitle_file.name)
 
             decoded = decode_subtitle_bytes(subtitle_file.getvalue())
@@ -967,36 +969,36 @@ def render_subtitle_upload(tr):
             detected_encoding = decoded.encoding
 
             if not script_content:
-                st.error(tr("无法读取字幕文件，请检查文件编码（支持 UTF-8、UTF-16、GBK、GB2312）"))
+                st.error(tr("無法讀取字幕檔案，請檢查檔案編碼（支援 UTF-8、UTF-16、GBK、GB2312）"))
                 st.stop()
 
-            # 验证字幕内容（简单检查）
+            # 驗證字幕內容（簡單檢查）
             if len(script_content.strip()) < 10:
-                st.warning(tr("字幕文件内容似乎为空，请检查文件"))
+                st.warning(tr("字幕檔案內容似乎為空，請檢查檔案"))
 
-            # 保存到字幕目录
+            # 儲存到字幕目錄
             script_file_path = os.path.join(utils.subtitle_dir(), safe_filename)
             file_name, file_extension = os.path.splitext(safe_filename)
 
-            # 如果文件已存在,添加时间戳
+            # 如果檔案已存在,新增時間戳
             if os.path.exists(script_file_path):
                 timestamp = time.strftime("%Y%m%d%H%M%S")
                 file_name_with_timestamp = f"{file_name}_{timestamp}"
                 script_file_path = os.path.join(utils.subtitle_dir(), file_name_with_timestamp + file_extension)
 
-            # 直接写入SRT内容（统一使用 UTF-8）
+            # 直接寫入SRT內容（統一使用 UTF-8）
             with open(script_file_path, "w", encoding='utf-8') as f:
                 f.write(script_content)
 
-            # 更新状态
+            # 更新狀態
             st.success(
-                f"{tr('字幕上传成功')} "
+                f"{tr('字幕上傳成功')} "
                 f"({tr('Encoding')}: {detected_encoding.upper()}, "
                 f"{tr('Size')}: {len(script_content)} {tr('Characters')})"
             )
             _set_subtitle_state([script_file_path])
 
-            # 避免使用rerun，使用更新状态的方式
+            # 避免使用rerun，使用更新狀態的方式
             # st.rerun()
 
         except Exception as e:
@@ -1097,7 +1099,7 @@ def _script_table_to_json(edited_data):
 
 
 def render_video_script_editor(tr):
-    """使用弹窗和表格编辑视频脚本 JSON。"""
+    """使用彈窗和表格編輯影片指令碼 JSON。"""
     @st.dialog(tr("Video Script"), width="large")
     def video_script_dialog():
         script_data = st.session_state.get('video_clip_json', [])
@@ -1154,7 +1156,7 @@ def render_video_script_editor(tr):
 
 
 def render_fun_asr_transcription(tr):
-    """使用 Fun-ASR 从本地音视频转写生成字幕。"""
+    """使用 Fun-ASR 從本地音影片轉寫生成字幕。"""
     def clear_fun_asr_subtitle_state():
         _set_subtitle_state([])
 
@@ -1164,7 +1166,7 @@ def render_fun_asr_transcription(tr):
         tr("Local FunASR-Pack API"): "local",
         tr("Local FireRedASR API"): "firered",
         tr("Ali Bailian Online Fun-ASR"): "bailian",
-        tr("上传字幕文件"): "upload",
+        tr("上傳字幕檔案"): "upload",
     }
     saved_backend = str(config.fun_asr.get("backend", "")).strip().lower()
     if saved_backend not in {"local", "firered", "bailian", "upload"}:
@@ -1260,11 +1262,13 @@ def render_fun_asr_transcription(tr):
                 else:
                     st.warning(tr("Please select or upload a video first"))
 
-    # 上传字幕面板会在本轮渲染中更新 session_state，这里重新读取一次，保证按钮状态同步。
+    # 上傳字幕面板會在本輪渲染中更新 session_state，這裡重新讀取一次，保證按鈕狀態同步。
     subtitle_paths = _selected_subtitle_paths()
     can_transcribe = backend != "upload" and bool(media_paths)
     can_manage_subtitles = bool(subtitle_paths)
-    saved_target_language = str(config.ui.get("subtitle_translate_target_language", "中文") or "中文")
+    saved_target_language = str(config.ui.get("subtitle_translate_target_language", "繁體中文") or "繁體中文")
+    if saved_target_language in {"中文", "簡體中文（中國）", "简体中文（中国）"}:
+        saved_target_language = "繁體中文"
 
     with subtitle_cols[1]:
         transcribe_clicked = st.button(
@@ -1297,7 +1301,7 @@ def render_fun_asr_transcription(tr):
             use_container_width=True,
         )
 
-    target_language = str(target_language or "").strip() or "中文"
+    target_language = str(target_language or "").strip() or "繁體中文"
 
     if correct_clicked:
         from app.services import subtitle_corrector
@@ -1344,7 +1348,7 @@ def render_fun_asr_transcription(tr):
             time.sleep(3)
             success_placeholder.empty()
         except Exception as e:
-            logger.error(f"字幕校准失败: {traceback.format_exc()}")
+            logger.error(f"字幕校準失敗: {traceback.format_exc()}")
             st.error(f"{tr('Subtitle calibration failed')}: {str(e)}")
         return
 
@@ -1425,7 +1429,7 @@ def render_fun_asr_transcription(tr):
             time.sleep(3)
             success_placeholder.empty()
         except Exception as e:
-            logger.error(f"字幕翻译失败: {traceback.format_exc()}")
+            logger.error(f"字幕翻譯失敗: {traceback.format_exc()}")
             st.error(f"{tr('Subtitle translation failed')}: {str(e)}")
         return
 
@@ -1546,22 +1550,22 @@ def render_fun_asr_transcription(tr):
         st.rerun()
     except Exception as e:
         clear_fun_asr_subtitle_state()
-        logger.error(f"Fun-ASR 字幕转写失败: {traceback.format_exc()}")
+        logger.error(f"Fun-ASR 字幕轉寫失敗: {traceback.format_exc()}")
         st.error(f"{tr('Fun-ASR transcription failed')}: {str(e)}")
 
 
 def render_script_buttons(tr, params):
-    """渲染脚本操作按钮"""
-    # 获取当前选择的脚本类型
+    """渲染指令碼操作按鈕"""
+    # 獲取當前選擇的指令碼型別
     script_path = st.session_state.get('video_clip_json_path', '')
 
-    # 生成/加载按钮
+    # 生成/載入按鈕
     if script_path == "auto":
         button_name = tr("Generate Video Script")
     elif script_path == "short":
         button_name = tr("Generate Short Video Script")
     elif script_path in SUMMARY_SCRIPT_MODES:
-        button_name = tr("生成剪辑脚本")
+        button_name = tr("生成剪輯指令碼")
     elif script_path.endswith("json"):
         button_name = tr("Load Video Script")
     else:
@@ -1581,11 +1585,11 @@ def render_script_buttons(tr, params):
             st.session_state[type_option_key] = summary_config["default_type"]
         language_options = [code for code, _ in SHORT_DRAMA_NARRATION_LANGUAGE_OPTIONS]
         if st.session_state.get(language_option_key) not in language_options:
-            st.session_state[language_option_key] = "zh-CN"
+            st.session_state[language_option_key] = "zh-TW"
 
         show_custom_type = st.session_state.get(type_option_key, summary_config["default_type"]) == "custom"
         show_custom_language = (
-            st.session_state.get(language_option_key, 'zh-CN') == "custom"
+            st.session_state.get(language_option_key, 'zh-TW') == "custom"
         )
         config_col_widths = [1.15]
         if show_custom_type:
@@ -1614,7 +1618,7 @@ def render_script_buttons(tr, params):
             config_col_index += 1
         with config_cols[config_col_index]:
             st.selectbox(
-                tr("原片占比"),
+                tr("原片佔比"),
                 options=SHORT_DRAMA_ORIGINAL_SOUND_RATIO_OPTIONS,
                 format_func=lambda ratio: f"{ratio}%",
                 index=SHORT_DRAMA_ORIGINAL_SOUND_RATIO_OPTIONS.index(30),
@@ -1623,7 +1627,7 @@ def render_script_buttons(tr, params):
         config_col_index += 1
         with config_cols[config_col_index]:
             st.selectbox(
-                tr("解说语言"),
+                tr("解說語言"),
                 options=[code for code, _ in SHORT_DRAMA_NARRATION_LANGUAGE_OPTIONS],
                 format_func=lambda code: tr(dict(SHORT_DRAMA_NARRATION_LANGUAGE_OPTIONS).get(code, code)),
                 key=language_option_key,
@@ -1632,15 +1636,15 @@ def render_script_buttons(tr, params):
         if show_custom_language:
             with config_cols[config_col_index]:
                 st.text_input(
-                    tr("自定义解说语言"),
+                    tr("自定義解說語言"),
                     key=custom_language_key,
-                    placeholder=tr("例如：意大利语（意大利）"),
+                    placeholder=tr("例如：義大利語（義大利）"),
                 )
 
         action_cols = st.columns([1, 1], vertical_alignment="bottom")
         with action_cols[0]:
             narration_copy_clicked = st.button(
-                tr("生成解说文案"),
+                tr("生成解說文案"),
                 key=_summary_state_key(summary_config, "narration_copy_action"),
                 disabled=not script_path,
                 use_container_width=True,
@@ -1682,7 +1686,7 @@ def render_script_buttons(tr, params):
             st.session_state.get(language_option_key) == "custom"
             and not str(st.session_state.get(custom_language_key, '') or '').strip()
         ):
-            st.error(tr("请输入自定义解说语言"))
+            st.error(tr("請輸入自定義解說語言"))
             st.stop()
 
         subtitle_paths = _selected_subtitle_paths()
@@ -1763,10 +1767,10 @@ def render_script_buttons(tr, params):
 
     if action_clicked and script_path not in SUMMARY_SCRIPT_MODES:
         if script_path == "auto":
-            # 执行纪录片视频脚本生成（视频无字幕无配音）
+            # 執行紀錄片影片指令碼生成（影片無字幕無配音）
             generate_script_docu(params, tr)
         elif script_path == "short":
-            # 执行 短剧混剪 脚本生成
+            # 執行 短劇混剪 指令碼生成
             summary_config = SUMMARY_MODE_CONFIGS[MODE_SHORT_SUMMARY]
             type_option_key = _summary_state_key(summary_config, "type_option")
             custom_type_key = _summary_state_key(summary_config, "custom_type")
@@ -1834,7 +1838,7 @@ def render_script_buttons(tr, params):
 
 
 def load_script(tr, script_path):
-    """加载脚本文件"""
+    """載入指令碼檔案"""
     try:
         with open(script_path, 'r', encoding='utf-8') as f:
             script = f.read()
@@ -1843,23 +1847,23 @@ def load_script(tr, script_path):
             st.success(tr("Script loaded successfully"))
             st.rerun()
     except Exception as e:
-        logger.error(f"加载脚本文件时发生错误\n{traceback.format_exc()}")
+        logger.error(f"載入指令碼檔案時發生錯誤\n{traceback.format_exc()}")
         st.error(f"{tr('Failed to load script')}: {str(e)}")
 
 
 def save_script_with_validation(tr, video_clip_json_details):
-    """保存视频脚本（包含格式验证）"""
+    """儲存影片指令碼（包含格式驗證）"""
     if not video_clip_json_details:
-        st.error(tr("请输入视频脚本"))
+        st.error(tr("請輸入影片指令碼"))
         st.stop()
 
-    # 第一步：格式验证
+    # 第一步：格式驗證
     with st.spinner(tr("Validating script format...")):
         try:
             result = check_script.check_format(video_clip_json_details)
             if not result.get('success'):
-                # 格式验证失败，显示详细错误信息
-                error_message = result.get('message', '未知错误')
+                # 格式驗證失敗，顯示詳細錯誤資訊
+                error_message = result.get('message', '未知錯誤')
                 error_details = result.get('details', '')
 
                 st.error(f"**{tr('Script format validation failed')}**")
@@ -1867,7 +1871,7 @@ def save_script_with_validation(tr, video_clip_json_details):
                 if error_details:
                     st.error(f"**{tr('Details')}:** {error_details}")
 
-                # 显示正确格式示例
+                # 顯示正確格式示例
                 st.info(f"**{tr('Correct script format example')}:**")
                 example_script = [
                     {
@@ -1875,8 +1879,8 @@ def save_script_with_validation(tr, video_clip_json_details):
                         "video_id": 1,
                         "video_name": "1.mp4",
                         "timestamp": "00:00:00,600-00:00:07,559",
-                        "picture": "工地上，蔡晓艳奋力救人，场面混乱",
-                        "narration": "灾后重建，工地上险象环生！泼辣女工蔡晓艳挺身而出，救人第一！",
+                        "picture": "工地上，蔡曉豔奮力救人，場面混亂",
+                        "narration": "災後重建，工地上險象環生！潑辣女工蔡曉豔挺身而出，救人第一！",
                         "OST": 0
                     },
                     {
@@ -1884,7 +1888,7 @@ def save_script_with_validation(tr, video_clip_json_details):
                         "video_id": 2,
                         "video_name": "2.mp4",
                         "timestamp": "00:00:08,240-00:00:12,359",
-                        "picture": "领导视察，蔡晓艳不屑一顾",
+                        "picture": "領導視察，蔡曉豔不屑一顧",
                         "narration": "播放原片4",
                         "OST": 1
                     }
@@ -1896,7 +1900,7 @@ def save_script_with_validation(tr, video_clip_json_details):
             st.error(f"{tr('Script format validation error')}: {str(e)}")
             st.stop()
 
-    # 第二步：保存脚本
+    # 第二步：儲存指令碼
     with st.spinner(tr("Save Script")):
         script_dir = utils.script_dir()
         timestamp = time.strftime("%Y-%m%d-%H%M%S")
@@ -1909,17 +1913,17 @@ def save_script_with_validation(tr, video_clip_json_details):
                 st.session_state['video_clip_json'] = data
                 st.session_state['video_clip_json_path'] = save_path
                 
-                # 标记需要切换到文件选择模式（在下次渲染前处理）
+                # 標記需要切換到檔案選擇模式（在下次渲染前處理）
                 st.session_state['_switch_to_file_mode'] = True
 
                 # 更新配置
                 config.app["video_clip_json_path"] = save_path
 
-                # 显示成功消息
+                # 顯示成功訊息
                 st.success(tr("Script validated and saved successfully"))
 
-                # 强制重新加载页面更新选择框
-                time.sleep(0.5)  # 给一点时间让用户看到成功消息
+                # 強制重新載入頁面更新選擇框
+                time.sleep(0.5)  # 給一點時間讓使用者看到成功訊息
                 st.rerun()
 
         except Exception as err:
@@ -1927,11 +1931,11 @@ def save_script_with_validation(tr, video_clip_json_details):
             st.stop()
 
 
-# crop_video函数已移除 - 现在使用统一裁剪策略，不再需要预裁剪步骤
+# crop_video函式已移除 - 現在使用統一裁剪策略，不再需要預裁剪步驟
 
 
 def get_script_params():
-    """获取脚本参数"""
+    """獲取指令碼引數"""
     subtitle_paths = _selected_subtitle_paths()
     return {
         'video_language': st.session_state.get('video_language', ''),

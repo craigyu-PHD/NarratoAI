@@ -2,6 +2,7 @@
 FFmpeg 配置管理模块
 专门用于管理 FFmpeg 兼容性设置和优化参数
 """
+from __future__ import annotations
 
 import os
 import platform

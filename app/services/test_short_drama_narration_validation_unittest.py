@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 
 from app.services.short_drama_narration_validation import (

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 
 from webui.tools.generate_script_short import _parse_generated_script_payload

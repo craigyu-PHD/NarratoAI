@@ -2,6 +2,8 @@
 FFmpeg 工具模块 - 提供 FFmpeg 相关的工具函数，特别是硬件加速检测
 优化多平台兼容性，支持渐进式降级和智能错误处理
 """
+from __future__ import annotations
+
 import os
 import platform
 import subprocess

@@ -3,6 +3,7 @@
 
 提供简化的API接口，方便现有代码迁移到新的架构
 """
+from __future__ import annotations
 
 from typing import List, Dict, Any, Optional, Union
 from pathlib import Path

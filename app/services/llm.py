@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 import re
 import json
@@ -420,7 +422,7 @@ def compress_video(input_path: str, output_path: str):
 
 
 def generate_script(
-    video_path: str, video_plot: str, video_name: str, language: str = "zh-CN", progress_callback=None
+    video_path: str, video_plot: str, video_name: str, language: str = "zh-TW", progress_callback=None
 ) -> str:
     """
     生成视频剪辑脚本
@@ -791,7 +793,7 @@ if __name__ == "__main__":
     # 1. 视频转录
     video_subject = "第二十条之无罪释放"
     video_path = "/Users/apple/Desktop/home/pipedream_project/downloads/jianzao.mp4"
-    language = "zh-CN"
+    language = "zh-TW"
     gemini_video_transcription(
         video_name=video_subject,
         video_path=video_path,

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import streamlit as st
 from app.config import config
 from app.utils import utils
@@ -50,8 +52,8 @@ SUBTITLE_PREVIEW_FALLBACK_SIZES = {
 SUBTITLE_PREVIEW_ORIENTATIONS = ("portrait", "landscape")
 
 SUBTITLE_PREVIEW_ORIENTATION_LABELS = {
-    "portrait": "Portrait Safe Area",
-    "landscape": "Landscape Safe Area",
+    "portrait": "直式安全區",
+    "landscape": "橫式安全區",
 }
 
 
@@ -614,10 +616,14 @@ def render_font_settings(tr):
         saved_font_name_index = font_names.index(saved_font_name)
 
     # 字体选择
+    font_display_names = {
+        "SourceHanSansCN-Regular.otf": "思源黑體",
+    }
     font_name = st.selectbox(
         tr("Font"),
         options=font_names,
-        index=saved_font_name_index
+        index=saved_font_name_index,
+        format_func=lambda name: font_display_names.get(name, name),
     )
     config.ui["font_name"] = font_name
     st.session_state['font_name'] = font_name

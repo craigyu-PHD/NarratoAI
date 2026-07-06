@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # 纪录片脚本生成
 import asyncio
 import json
