@@ -1,6 +1,8 @@
 """
 使用统一LLM服务，分析字幕文件，返回剧情梗概和爆点
 """
+from __future__ import annotations
+
 import os
 import traceback
 import json

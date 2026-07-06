@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 
 from webui.components.audio_settings import _normalize_source_pills_value

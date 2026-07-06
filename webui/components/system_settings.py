@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import streamlit as st
 import os
 import shutil
@@ -55,7 +57,7 @@ def clear_application_cache(
 
 
 def clear_directory(dir_path, tr):
-    """清理指定目录"""
+    """清理指定目錄"""
     if os.path.exists(dir_path):
         try:
             for item in os.listdir(dir_path):
@@ -215,7 +217,7 @@ def render_ffmpeg_engine_settings(tr):
                     st.success(tr("FFmpeg engine saved"))
             except Exception as e:
                 st.error(f"{tr('Failed to save config')}: {str(e)}")
-                logger.error(f"保存 FFmpeg 引擎失败: {e}")
+                logger.error(f"儲存 FFmpeg 引擎失敗: {e}")
 
     with col2:
         if st.button(tr("Test Selected FFmpeg"), use_container_width=True, disabled=not effective_path):
@@ -224,7 +226,7 @@ def render_ffmpeg_engine_settings(tr):
                     st.session_state["ffmpeg_engine_report"] = ffmpeg_detector.validate_ffmpeg_engine(effective_path)
                 except Exception as e:
                     st.error(f"{tr('FFmpeg engine check failed')}: {str(e)}")
-                    logger.error(f"FFmpeg 引擎检测失败: {e}")
+                    logger.error(f"FFmpeg 引擎檢測失敗: {e}")
 
     report = st.session_state.get("ffmpeg_engine_report")
     if report:
@@ -232,7 +234,7 @@ def render_ffmpeg_engine_settings(tr):
 
 
 def render_system_panel(tr):
-    """渲染系统设置面板"""
+    """渲染系統設定面板"""
     with st.expander(tr("System settings"), expanded=False):
         col1, col2, col3, col4 = st.columns(4)
                 

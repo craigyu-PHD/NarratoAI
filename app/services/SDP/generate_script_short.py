@@ -1,6 +1,8 @@
 """
 视频脚本生成pipeline，串联各个处理步骤
 """
+from __future__ import annotations
+
 import json
 import os
 from typing import Any, Dict, Optional

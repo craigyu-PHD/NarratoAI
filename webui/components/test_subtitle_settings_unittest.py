@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 
 from webui.components.subtitle_settings import _normalize_subtitle_preview_orientation

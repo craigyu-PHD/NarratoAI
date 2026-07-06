@@ -1,7 +1,17 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, field
+import sys
 
 
-@dataclass(slots=True)
+def _dataclass_kwargs():
+    """Keep dataclass definitions compatible with Python 3.9."""
+    if sys.version_info >= (3, 10):
+        return {"slots": True}
+    return {}
+
+
+@dataclass(**_dataclass_kwargs())
 class DocumentaryAnalysisConfig:
     video_path: str
     frame_interval_seconds: float
@@ -20,7 +30,7 @@ class DocumentaryAnalysisConfig:
             raise ValueError("max_concurrency must be > 0")
 
 
-@dataclass(slots=True)
+@dataclass(**_dataclass_kwargs())
 class FrameBatchResult:
     batch_index: int
     status: str

@@ -1,6 +1,8 @@
 """
 合并生成最终脚本
 """
+from __future__ import annotations
+
 import os
 import json
 from typing import Dict, List

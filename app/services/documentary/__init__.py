@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from app.services.documentary.frame_analysis_models import (
     DocumentaryAnalysisConfig,
     FrameBatchResult,

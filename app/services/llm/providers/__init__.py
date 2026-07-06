@@ -3,6 +3,7 @@
 
 包含各种大模型服务提供商的具体实现
 """
+from __future__ import annotations
 
 # 不在模块顶部导入 provider 类，避免循环依赖
 # 所有导入都在 register_all_providers() 函数内部进行

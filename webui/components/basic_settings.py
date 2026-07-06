@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import traceback
 
 import streamlit as st
@@ -23,7 +25,7 @@ from app.utils import utils
 from loguru import logger
 from app.services.llm.unified_service import UnifiedLLMService
 
-# 需要用户手动填写 Base URL 的 OpenAI 兼容网关及其默认接口
+# 需要使用者手動填寫 Base URL 的 OpenAI 相容閘道器及其預設介面
 OPENAI_COMPATIBLE_GATEWAY_BASE_URLS = {
     "siliconflow": "https://api.siliconflow.cn/v1",
     "openrouter": "https://openrouter.ai/api/v1",
@@ -32,14 +34,23 @@ OPENAI_COMPATIBLE_GATEWAY_BASE_URLS = {
 }
 
 
+def normalize_ui_language_code(language):
+    code = str(language or "").strip().lower().replace("_", "-")
+    if code.startswith("zh"):
+        return "zh"
+    if code.startswith("en"):
+        return "en"
+    return "zh"
+
+
 def build_base_url_help(provider: str, model_type: str, tr=lambda key: key) -> tuple[str, bool, str]:
     """
-    根据 provider 返回 Base URL 的帮助文案
+    根據 provider 返回 Base URL 的幫助文案
 
     Returns:
-        help_text: 显示在输入框的帮助内容
-        requires_base: 是否强制提示必须填写 Base URL
-        placeholder: 推荐的默认值（可为空字符串）
+        help_text: 顯示在輸入框的幫助內容
+        requires_base: 是否強制提示必須填寫 Base URL
+        placeholder: 推薦的預設值（可為空字串）
     """
     default_help = tr("Custom API endpoint help")
     provider_key = (provider or "").lower()
@@ -57,30 +68,30 @@ def build_base_url_help(provider: str, model_type: str, tr=lambda key: key) -> t
 
 
 def validate_api_key(api_key: str, provider: str) -> tuple[bool, str]:
-    """验证API密钥格式"""
+    """驗證API金鑰格式"""
     if not api_key or not api_key.strip():
-        return False, f"{provider} API密钥不能为空"
+        return False, f"{provider} API金鑰不能為空"
 
-    # 基本长度检查
+    # 基本長度檢查
     if len(api_key.strip()) < 10:
-        return False, f"{provider} API密钥长度过短，请检查是否正确"
+        return False, f"{provider} API金鑰長度過短，請檢查是否正確"
 
     return True, ""
 
 
 def validate_base_url(base_url: str, provider: str) -> tuple[bool, str]:
-    """验证Base URL格式"""
+    """驗證Base URL格式"""
     if not base_url or not base_url.strip():
-        return True, ""  # base_url可以为空
+        return True, ""  # base_url可以為空
 
     base_url = base_url.strip()
     if not (base_url.startswith('http://') or base_url.startswith('https://')):
-        return False, f"{provider} Base URL必须以http://或https://开头"
+        return False, f"{provider} Base URL必須以http://或https://開頭"
 
     try:
         validate_openai_compatible_base_url(base_url)
     except ValueError as exc:
-        return False, f"{provider} Base URL格式无效: {exc}"
+        return False, f"{provider} Base URL格式無效: {exc}"
 
     return True, ""
 
@@ -92,58 +103,58 @@ def show_base_url_security_warning(base_url: str) -> None:
 
 
 def validate_model_name(model_name: str, provider: str) -> tuple[bool, str]:
-    """验证模型名称"""
+    """驗證模型名稱"""
     if not model_name or not model_name.strip():
-        return False, f"{provider} 模型名称不能为空"
+        return False, f"{provider} 模型名稱不能為空"
 
     return True, ""
 
 
 def validate_openai_compatible_model_name(model_name: str, model_type: str) -> tuple[bool, str]:
-    """验证 OpenAI 兼容 模型名称格式
+    """驗證 OpenAI 相容 模型名稱格式
     
     Args:
-        model_name: 模型名称，应为 provider/model 格式
-        model_type: 模型类型（如"视觉分析"、"文案生成"）
+        model_name: 模型名稱，應為 provider/model 格式
+        model_type: 模型型別（如"視覺分析"、"文案生成"）
         
     Returns:
-        (是否有效, 错误消息)
+        (是否有效, 錯誤訊息)
     """
     if not model_name or not model_name.strip():
-        return False, f"{model_type} 模型名称不能为空"
+        return False, f"{model_type} 模型名稱不能為空"
     
     model_name = model_name.strip()
     
-    # OpenAI 兼容 推荐格式：provider/model（如 gemini/gemini-2.0-flash-lite）
-    # 但也支持直接的模型名称（如 gpt-4o，OpenAI 兼容 会自动推断 provider）
+    # OpenAI 相容 推薦格式：provider/model（如 gemini/gemini-2.0-flash-lite）
+    # 但也支援直接的模型名稱（如 gpt-4o，OpenAI 相容 會自動推斷 provider）
     
-    # 检查是否包含 provider 前缀（推荐格式）
+    # 檢查是否包含 provider 字首（推薦格式）
     if "/" in model_name:
         parts = model_name.split("/")
         if len(parts) < 2 or not parts[0] or not parts[1]:
-            return False, f"{model_type} 模型名称格式错误。推荐格式: provider/model （如 gemini/gemini-2.0-flash-lite）"
+            return False, f"{model_type} 模型名稱格式錯誤。推薦格式: provider/model （如 gemini/gemini-2.0-flash-lite）"
         
-        # 验证 provider 名称（只允许字母、数字、下划线、连字符）
+        # 驗證 provider 名稱（只允許字母、數字、下劃線、連字元）
         provider = parts[0]
         if not provider.replace("-", "").replace("_", "").isalnum():
-            return False, f"{model_type} Provider 名称只能包含字母、数字、下划线和连字符"
+            return False, f"{model_type} Provider 名稱只能包含字母、數字、下劃線和連字元"
     else:
-        # 直接模型名称也是有效的（OpenAI 兼容 会自动推断）
-        # 但给出警告建议使用完整格式
-        logger.debug(f"{model_type} 模型名称未包含 provider 前缀，OpenAI 兼容 将自动推断")
+        # 直接模型名稱也是有效的（OpenAI 相容 會自動推斷）
+        # 但給出警告建議使用完整格式
+        logger.debug(f"{model_type} 模型名稱未包含 provider 字首，OpenAI 相容 將自動推斷")
     
-    # 基本长度检查
+    # 基本長度檢查
     if len(model_name) < 3:
-        return False, f"{model_type} 模型名称过短"
+        return False, f"{model_type} 模型名稱過短"
     
     if len(model_name) > 200:
-        return False, f"{model_type} 模型名称过长"
+        return False, f"{model_type} 模型名稱過長"
     
     return True, ""
 
 
 def normalize_openai_compatible_model_name(model_name: str) -> str:
-    """仅剥离误保存的 openai/ 前缀，保留完整模型名称。"""
+    """僅剝離誤儲存的 openai/ 字首，保留完整模型名稱。"""
     return normalize_openai_compatible_model_id(
         model_name,
         provider=DEFAULT_OPENAI_COMPATIBLE_PROVIDER,
@@ -151,7 +162,7 @@ def normalize_openai_compatible_model_name(model_name: str) -> str:
 
 
 def show_config_validation_errors(errors: list):
-    """显示配置验证错误"""
+    """顯示配置驗證錯誤"""
     if errors:
         for error in errors:
             st.error(error)
@@ -265,7 +276,7 @@ def save_llm_generation_settings(model_prefix: str, params: dict) -> bool:
 
 
 def render_basic_settings(tr):
-    """渲染基础设置面板"""
+    """渲染基礎設定面板"""
     with st.expander(tr("Basic Settings"), expanded=False):
         config_panels = st.columns(3)
         left_config_panel = config_panels[0]
@@ -278,62 +289,54 @@ def render_basic_settings(tr):
             render_tavily_search_settings(tr)
 
         with middle_config_panel:
-            render_vision_llm_settings(tr)  # 视觉分析模型设置
+            render_vision_llm_settings(tr)  # 視覺分析模型設定
 
         with right_config_panel:
-            render_text_llm_settings(tr)  # 文案生成模型设置
+            render_text_llm_settings(tr)  # 文案生成模型設定
 
 
 def render_generation_settings(tr):
-    """渲染通用生成参数。"""
+    """渲染通用生成引數。"""
     st.divider()
     st.subheader(tr("Generation Settings"))
     if 'temperature' not in st.session_state:
         st.session_state['temperature'] = DEFAULT_LLM_GENERATION_CONFIG["temperature"]
-    st.slider("temperature", 0.0, 2.0, key="temperature")
+    st.slider(tr("Sampling Temperature"), 0.0, 2.0, key="temperature")
 
 
 def render_language_settings(tr):
-    st.subheader(tr("Proxy Settings"))
+    st.subheader(tr("Language"))
 
-    """渲染语言设置"""
-    system_locale = utils.get_system_locale()
     i18n_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "i18n")
     locales = utils.load_locales(i18n_dir)
+    display_languages = [f"zh - {locales.get('zh', {}).get('Language', '繁體中文（臺灣）')}"]
 
-    display_languages = []
-    selected_index = 0
-    for i, code in enumerate(locales.keys()):
-        display_languages.append(f"{code} - {locales[code].get('Language')}")
-        if code == st.session_state.get('ui_language', system_locale):
-            selected_index = i
-
-    selected_language = st.selectbox(
+    st.selectbox(
         tr("Language"),
         options=display_languages,
-        index=selected_index
+        index=0,
+        disabled=True,
     )
 
-    if selected_language:
-        code = selected_language.split(" - ")[0].strip()
-        st.session_state['ui_language'] = code
-        config.ui['language'] = code
+    st.caption("目前已鎖定繁體中文（臺灣）介面，避免混入英文選項。")
+    st.session_state['ui_language'] = "zh"
+    config.ui['language'] = "zh"
 
 
 def render_proxy_settings(tr):
-    """渲染代理设置"""
-    # 获取当前代理状态
+    """渲染代理設定"""
+    # 獲取當前代理狀態
     proxy_enabled = config.proxy.get("enabled", False)
     proxy_url_http = config.proxy.get("http")
     proxy_url_https = config.proxy.get("https")
 
-    # 添加代理开关
+    # 新增代理開關
     proxy_enabled = st.checkbox(tr("Enable Proxy"), value=proxy_enabled)
     
-    # 保存代理开关状态
+    # 儲存代理開關狀態
     config.proxy["enabled"] = proxy_enabled
 
-    # 只有在代理启用时才显示代理设置输入框
+    # 只有在代理啟用時才顯示代理設定輸入框
     if proxy_enabled:
         HTTP_PROXY = st.text_input(tr("HTTP_PROXY"), value=proxy_url_http)
         HTTPS_PROXY = st.text_input(tr("HTTPs_PROXY"), value=proxy_url_https)
@@ -343,15 +346,15 @@ def render_proxy_settings(tr):
             config.proxy["https"] = HTTPS_PROXY
             os.environ["HTTP_PROXY"] = HTTP_PROXY
             os.environ["HTTPS_PROXY"] = HTTPS_PROXY
-            # logger.debug(f"代理已启用: {HTTP_PROXY}")
+            # logger.debug(f"代理已啟用: {HTTP_PROXY}")
     else:
-        # 当代理被禁用时，清除环境变量和配置
+        # 當代理被禁用時，清除環境變數和配置
         os.environ.pop("HTTP_PROXY", None)
         os.environ.pop("HTTPS_PROXY", None)
         config.proxy["http"] = ""
         config.proxy["https"] = ""
 
-    # 剪映草稿地址设置
+    # 剪映草稿地址設定
     st.subheader(tr("Jianying Draft Settings"))
     jianying_draft_path = st.text_input(
         tr("Jianying Draft Folder Path"),
@@ -384,38 +387,38 @@ def render_tavily_search_settings(tr):
             st.success(tr("Tavily config saved"))
         except Exception as e:
             st.error(f"{tr('Failed to save config')}: {str(e)}")
-            logger.error(f"保存 Tavily 配置失败: {str(e)}")
+            logger.error(f"儲存 Tavily 配置失敗: {str(e)}")
 
 
 def test_vision_model_connection(api_key, base_url, model_name, provider, tr):
-    """测试视觉模型连接
+    """測試視覺模型連線
 
     Args:
-        api_key: API密钥
-        base_url: 基础URL
-        model_name: 模型名称
-        provider: 提供商名称
+        api_key: API金鑰
+        base_url: 基礎URL
+        model_name: 模型名稱
+        provider: 提供商名稱
 
     Returns:
-        bool: 连接是否成功
-        str: 测试结果消息
+        bool: 連線是否成功
+        str: 測試結果訊息
     """
     import requests
-    logger.debug(f"大模型连通性测试: {base_url} 模型: {model_name} apikey: {api_key}")
+    logger.debug(f"大模型連通性測試: {base_url} 模型: {model_name} apikey: {api_key}")
     if provider.lower() == 'gemini':
-        # 原生Gemini API测试
+        # 原生Gemini API測試
         try:
-            # 构建请求数据
+            # 構建請求資料
             request_data = {
                 "contents": [{
-                    "parts": [{"text": "直接回复我文本'当前网络可用'"}]
+                    "parts": [{"text": "直接回復我文字'當前網路可用'"}]
                 }]
             }
 
-            # 构建请求URL
+            # 構建請求URL
             api_base_url = base_url
             url = f"{api_base_url}/models/{model_name}:generateContent"
-            # 发送请求
+            # 傳送請求
             response = requests.post(
                 url,
                 json=request_data,
@@ -427,13 +430,13 @@ def test_vision_model_connection(api_key, base_url, model_name, provider, tr):
             )
 
             if response.status_code == 200:
-                return True, tr("原生Gemini模型连接成功")
+                return True, tr("原生Gemini模型連線成功")
             else:
-                return False, f"{tr('原生Gemini模型连接失败')}: HTTP {response.status_code}"
+                return False, f"{tr('原生Gemini模型連線失敗')}: HTTP {response.status_code}"
         except Exception as e:
-            return False, f"{tr('原生Gemini模型连接失败')}: {str(e)}"
+            return False, f"{tr('原生Gemini模型連線失敗')}: {str(e)}"
     elif provider.lower() == 'gemini(openai)':
-        # OpenAI兼容的Gemini代理测试
+        # OpenAI相容的Gemini代理測試
         try:
             base_url = validate_openai_compatible_base_url(base_url)
             headers = {
@@ -445,18 +448,18 @@ def test_vision_model_connection(api_key, base_url, model_name, provider, tr):
             test_data = {
                 "model": model_name,
                 "messages": [
-                    {"role": "user", "content": "直接回复我文本'当前网络可用'"}
+                    {"role": "user", "content": "直接回復我文字'當前網路可用'"}
                 ],
                 "stream": False
             }
 
             response = requests.post(test_url, headers=headers, json=test_data, timeout=10)
             if response.status_code == 200:
-                return True, tr("OpenAI兼容Gemini代理连接成功")
+                return True, tr("OpenAI相容Gemini代理連線成功")
             else:
-                return False, f"{tr('OpenAI兼容Gemini代理连接失败')}: HTTP {response.status_code}"
+                return False, f"{tr('OpenAI相容Gemini代理連線失敗')}: HTTP {response.status_code}"
         except Exception as e:
-            return False, f"{tr('OpenAI兼容Gemini代理连接失败')}: {str(e)}"
+            return False, f"{tr('OpenAI相容Gemini代理連線失敗')}: {str(e)}"
     else:
         from openai import OpenAI
         try:
@@ -482,7 +485,7 @@ def test_vision_model_connection(api_key, base_url, model_name, provider, tr):
                                     "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241022/emyrja/dog_and_girl.jpeg"
                                 },
                             },
-                            {"type": "text", "text": "回复我网络可用即可"},
+                            {"type": "text", "text": "回覆我網路可用即可"},
                         ],
                     },
                 ],
@@ -502,7 +505,7 @@ def test_vision_model_connection(api_key, base_url, model_name, provider, tr):
 
 
 def test_openai_compatible_vision_model(api_key: str, base_url: str, model_name: str, tr) -> tuple[bool, str]:
-    """测试 OpenAI 兼容视觉模型连接。"""
+    """測試 OpenAI 相容視覺模型連線。"""
     try:
         import base64
         import io
@@ -510,7 +513,7 @@ def test_openai_compatible_vision_model(api_key: str, base_url: str, model_name:
         from PIL import Image
 
         logger.debug(
-            f"OpenAI 兼容视觉模型连通性测试: model={model_name}, base_url={base_url}"
+            f"OpenAI 相容視覺模型連通性測試: model={model_name}, base_url={base_url}"
         )
 
         base_url = validate_openai_compatible_base_url(base_url)
@@ -521,7 +524,7 @@ def test_openai_compatible_vision_model(api_key: str, base_url: str, model_name:
             max_retries=1,
         )
 
-        # 创建测试图片（64x64 白色像素）
+        # 建立測試圖片（64x64 白色畫素）
         test_image = Image.new("RGB", (64, 64), color="white")
         img_buffer = io.BytesIO()
         test_image.save(img_buffer, format="JPEG")
@@ -533,7 +536,7 @@ def test_openai_compatible_vision_model(api_key: str, base_url: str, model_name:
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": "请直接回复'连接成功'"},
+                        {"type": "text", "text": "請直接回復'連線成功'"},
                         {
                             "type": "image_url",
                             "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},
@@ -546,27 +549,27 @@ def test_openai_compatible_vision_model(api_key: str, base_url: str, model_name:
         )
 
         if response and response.choices and len(response.choices) > 0:
-            return True, f"OpenAI 兼容视觉模型连接成功 ({model_name})"
-        return False, "OpenAI 兼容视觉模型返回空响应"
+            return True, f"OpenAI 相容視覺模型連線成功 ({model_name})"
+        return False, "OpenAI 相容視覺模型返回空響應"
     except Exception as e:
         error_msg = str(e)
-        logger.error(f"OpenAI 兼容视觉模型测试失败: {error_msg}")
+        logger.error(f"OpenAI 相容視覺模型測試失敗: {error_msg}")
         if "authentication" in error_msg.lower() or "api_key" in error_msg.lower():
-            return False, "认证失败，请检查 API Key 是否正确"
+            return False, "認證失敗，請檢查 API 金鑰是否正確"
         if "not found" in error_msg.lower() or "404" in error_msg:
-            return False, "模型不存在，请检查模型名称是否正确"
+            return False, "模型不存在，請檢查模型名稱是否正確"
         if "rate limit" in error_msg.lower():
-            return False, "超出速率限制，请稍后重试"
-        return False, f"连接失败: {error_msg}"
+            return False, "超出速率限制，請稍後重試"
+        return False, f"連線失敗: {error_msg}"
 
 
 def test_openai_compatible_text_model(api_key: str, base_url: str, model_name: str, tr) -> tuple[bool, str]:
-    """测试 OpenAI 兼容文本模型连接。"""
+    """測試 OpenAI 相容文字模型連線。"""
     try:
         from openai import OpenAI
 
         logger.debug(
-            f"OpenAI 兼容文本模型连通性测试: model={model_name}, base_url={base_url}"
+            f"OpenAI 相容文字模型連通性測試: model={model_name}, base_url={base_url}"
         )
 
         base_url = validate_openai_compatible_base_url(base_url)
@@ -579,38 +582,38 @@ def test_openai_compatible_text_model(api_key: str, base_url: str, model_name: s
 
         response = client.chat.completions.create(
             model=normalize_openai_compatible_model_name(model_name),
-            messages=[{"role": "user", "content": "请直接回复'连接成功'"}],
+            messages=[{"role": "user", "content": "請直接回復'連線成功'"}],
             temperature=0.1,
             max_tokens=20,
         )
 
         if response and response.choices and len(response.choices) > 0:
-            return True, f"OpenAI 兼容文本模型连接成功 ({model_name})"
-        return False, "OpenAI 兼容文本模型返回空响应"
+            return True, f"OpenAI 相容文字模型連線成功 ({model_name})"
+        return False, "OpenAI 相容文字模型返回空響應"
     except Exception as e:
         error_msg = str(e)
-        logger.error(f"OpenAI 兼容文本模型测试失败: {error_msg}")
+        logger.error(f"OpenAI 相容文字模型測試失敗: {error_msg}")
         if "authentication" in error_msg.lower() or "api_key" in error_msg.lower():
-            return False, "认证失败，请检查 API Key 是否正确"
+            return False, "認證失敗，請檢查 API 金鑰是否正確"
         if "not found" in error_msg.lower() or "404" in error_msg:
-            return False, "模型不存在，请检查模型名称是否正确"
+            return False, "模型不存在，請檢查模型名稱是否正確"
         if "rate limit" in error_msg.lower():
-            return False, "超出速率限制，请稍后重试"
-        return False, f"连接失败: {error_msg}"
+            return False, "超出速率限制，請稍後重試"
+        return False, f"連線失敗: {error_msg}"
 
 def render_vision_llm_settings(tr):
-    """渲染视觉分析模型设置（OpenAI 兼容 统一配置）"""
+    """渲染視覺分析模型設定（OpenAI 相容 統一配置）"""
     st.subheader(tr("Vision Model Settings"))
 
-    # 固定使用 OpenAI 兼容 提供商
+    # 固定使用 OpenAI 相容 提供商
     config.app["vision_llm_provider"] = DEFAULT_VISION_LLM_PROVIDER
 
-    # 获取已保存的配置
+    # 獲取已儲存的配置
     full_vision_model_name = config.app.get("vision_openai_model_name") or DEFAULT_VISION_OPENAI_MODEL_NAME
     vision_api_key = config.app.get("vision_openai_api_key", "")
     vision_base_url = config.app.get("vision_openai_base_url", DEFAULT_OPENAI_COMPATIBLE_BASE_URL)
     
-    # 固定 provider 为 openai，模型输入框保留完整模型名称
+    # 固定 provider 為 openai，模型輸入框保留完整模型名稱
     _current_provider, current_model = get_openai_compatible_ui_values(
         full_vision_model_name,
         DEFAULT_VISION_OPENAI_MODEL_NAME,
@@ -618,7 +621,7 @@ def render_vision_llm_settings(tr):
     )
     selected_provider = DEFAULT_VISION_LLM_PROVIDER
 
-    # 渲染配置输入框
+    # 渲染配置輸入框
     col1, col2 = st.columns([1, 2])
     with col1:
         render_openai_compatible_protocol_field(
@@ -643,7 +646,7 @@ def render_vision_llm_settings(tr):
             key="vision_model_input"
         )
 
-    # 组合完整的模型名称
+    # 組合完整的模型名稱
     st_vision_model_name = normalize_openai_compatible_model_name(model_name_input)
 
     st_vision_api_key = st.text_input(
@@ -676,7 +679,7 @@ def render_vision_llm_settings(tr):
 
     vision_generation_params = render_llm_generation_settings(tr, "vision")
 
-    # 添加测试连接按钮
+    # 新增測試連線按鈕
     if st.button(tr("Test Connection"), key="test_vision_connection"):
         test_errors = []
         if not st_vision_api_key:
@@ -703,16 +706,16 @@ def render_vision_llm_settings(tr):
                         st.error(message)
                 except Exception as e:
                     st.error(f"{tr('Connection test error')}: {str(e)}")
-                    logger.error(f"OpenAI 兼容 视觉分析模型连接测试失败: {str(e)}")
+                    logger.error(f"OpenAI 相容 視覺分析模型連線測試失敗: {str(e)}")
 
-    # 验证和保存配置
+    # 驗證和儲存配置
     validation_errors = []
     config_changed = False
 
-    # 验证模型名称
+    # 驗證模型名稱
     if st_vision_model_name:
-        # 这里的验证逻辑可能需要微调，因为我们现在是自动组合的
-        is_valid, error_msg = validate_openai_compatible_model_name(st_vision_model_name, "视觉分析")
+        # 這裡的驗證邏輯可能需要微調，因為我們現在是自動組合的
+        is_valid, error_msg = validate_openai_compatible_model_name(st_vision_model_name, "視覺分析")
         if is_valid:
             config_changed |= update_app_config_if_changed(
                 "vision_openai_model_name",
@@ -722,9 +725,9 @@ def render_vision_llm_settings(tr):
         else:
             validation_errors.append(error_msg)
 
-    # 验证 API 密钥
+    # 驗證 API 金鑰
     if st_vision_api_key:
-        is_valid, error_msg = validate_api_key(st_vision_api_key, "视觉分析")
+        is_valid, error_msg = validate_api_key(st_vision_api_key, "視覺分析")
         if is_valid:
             config_changed |= update_app_config_if_changed(
                 "vision_openai_api_key",
@@ -734,9 +737,9 @@ def render_vision_llm_settings(tr):
         else:
             validation_errors.append(error_msg)
 
-    # 验证 Base URL（可选）
+    # 驗證 Base URL（可選）
     if st_vision_base_url:
-        is_valid, error_msg = validate_base_url(st_vision_base_url, "视觉分析")
+        is_valid, error_msg = validate_base_url(st_vision_base_url, "視覺分析")
         if is_valid:
             config_changed |= update_app_config_if_changed(
                 "vision_openai_base_url",
@@ -748,61 +751,61 @@ def render_vision_llm_settings(tr):
 
     config_changed |= save_llm_generation_settings("vision", vision_generation_params)
 
-    # 显示验证错误
+    # 顯示驗證錯誤
     show_config_validation_errors(validation_errors)
 
-    # 保存配置
+    # 儲存配置
     if config_changed and not validation_errors:
         try:
             config.save_config()
-            # 清除缓存，确保下次使用新配置
+            # 清除快取，確保下次使用新配置
             UnifiedLLMService.clear_cache()
             if st_vision_api_key or st_vision_base_url or st_vision_model_name:
                 st.success(tr("Vision model config saved"))
         except Exception as e:
             st.error(f"{tr('Failed to save config')}: {str(e)}")
-            logger.error(f"保存视觉分析配置失败: {str(e)}")
+            logger.error(f"儲存視覺分析配置失敗: {str(e)}")
 
 
 def test_text_model_connection(api_key, base_url, model_name, provider, tr):
-    """测试文本模型连接
+    """測試文字模型連線
     
     Args:
-        api_key: API密钥
-        base_url: 基础URL
-        model_name: 模型名称
-        provider: 提供商名称
+        api_key: API金鑰
+        base_url: 基礎URL
+        model_name: 模型名稱
+        provider: 提供商名稱
     
     Returns:
-        bool: 连接是否成功
-        str: 测试结果消息
+        bool: 連線是否成功
+        str: 測試結果訊息
     """
     import requests
-    logger.debug(f"大模型连通性测试: {base_url} 模型: {model_name} apikey: {api_key}")
+    logger.debug(f"大模型連通性測試: {base_url} 模型: {model_name} apikey: {api_key}")
 
     try:
-        # 构建统一的测试请求（遵循OpenAI格式）
+        # 構建統一的測試請求（遵循OpenAI格式）
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json"
         }
 
-        # 特殊处理Gemini
+        # 特殊處理Gemini
         if provider.lower() == 'gemini':
-            # 原生Gemini API测试
+            # 原生Gemini API測試
             try:
-                # 构建请求数据
+                # 構建請求資料
                 request_data = {
                     "contents": [{
-                        "parts": [{"text": "直接回复我文本'当前网络可用'"}]
+                        "parts": [{"text": "直接回復我文字'當前網路可用'"}]
                     }]
                 }
 
-                # 构建请求URL
+                # 構建請求URL
                 api_base_url = base_url
                 url = f"{api_base_url}/models/{model_name}:generateContent"
 
-                # 发送请求
+                # 傳送請求
                 response = requests.post(
                     url,
                     json=request_data,
@@ -814,41 +817,41 @@ def test_text_model_connection(api_key, base_url, model_name, provider, tr):
                 )
 
                 if response.status_code == 200:
-                    return True, tr("原生Gemini模型连接成功")
+                    return True, tr("原生Gemini模型連線成功")
                 else:
-                    return False, f"{tr('原生Gemini模型连接失败')}: HTTP {response.status_code}"
+                    return False, f"{tr('原生Gemini模型連線失敗')}: HTTP {response.status_code}"
             except Exception as e:
-                return False, f"{tr('原生Gemini模型连接失败')}: {str(e)}"
+                return False, f"{tr('原生Gemini模型連線失敗')}: {str(e)}"
 
         elif provider.lower() == 'gemini(openai)':
-            # OpenAI兼容的Gemini代理测试
+            # OpenAI相容的Gemini代理測試
             test_url = f"{base_url.rstrip('/')}/chat/completions"
             test_data = {
                 "model": model_name,
                 "messages": [
-                    {"role": "user", "content": "直接回复我文本'当前网络可用'"}
+                    {"role": "user", "content": "直接回復我文字'當前網路可用'"}
                 ],
                 "stream": False
             }
 
             response = requests.post(test_url, headers=headers, json=test_data, timeout=10)
             if response.status_code == 200:
-                return True, tr("OpenAI兼容Gemini代理连接成功")
+                return True, tr("OpenAI相容Gemini代理連線成功")
             else:
-                return False, f"{tr('OpenAI兼容Gemini代理连接失败')}: HTTP {response.status_code}"
+                return False, f"{tr('OpenAI相容Gemini代理連線失敗')}: HTTP {response.status_code}"
         else:
             test_url = f"{base_url.rstrip('/')}/chat/completions"
 
-            # 构建测试消息
+            # 構建測試訊息
             test_data = {
                 "model": model_name,
                 "messages": [
-                    {"role": "user", "content": "直接回复我文本'当前网络可用'"}
+                    {"role": "user", "content": "直接回復我文字'當前網路可用'"}
                 ],
                 "stream": False
             }
 
-            # 发送测试请求
+            # 傳送測試請求
             response = requests.post(
                 test_url,
                 headers=headers,
@@ -868,18 +871,18 @@ def test_text_model_connection(api_key, base_url, model_name, provider, tr):
 
 
 def render_text_llm_settings(tr):
-    """渲染文案生成模型设置（OpenAI 兼容 统一配置）"""
+    """渲染文案生成模型設定（OpenAI 相容 統一配置）"""
     st.subheader(tr("Text Generation Model Settings"))
 
-    # 固定使用 OpenAI 兼容 提供商
+    # 固定使用 OpenAI 相容 提供商
     config.app["text_llm_provider"] = DEFAULT_TEXT_LLM_PROVIDER
 
-    # 获取已保存的配置
+    # 獲取已儲存的配置
     full_text_model_name = config.app.get("text_openai_model_name") or DEFAULT_TEXT_OPENAI_MODEL_NAME
     text_api_key = config.app.get("text_openai_api_key", "")
     text_base_url = config.app.get("text_openai_base_url", DEFAULT_OPENAI_COMPATIBLE_BASE_URL)
 
-    # 固定 provider 为 openai，模型输入框保留完整模型名称
+    # 固定 provider 為 openai，模型輸入框保留完整模型名稱
     _current_provider, current_model = get_openai_compatible_ui_values(
         full_text_model_name,
         DEFAULT_TEXT_OPENAI_MODEL_NAME,
@@ -887,7 +890,7 @@ def render_text_llm_settings(tr):
     )
     selected_provider = DEFAULT_TEXT_LLM_PROVIDER
 
-    # 渲染配置输入框
+    # 渲染配置輸入框
     col1, col2 = st.columns([1, 2])
     with col1:
         render_openai_compatible_protocol_field(
@@ -912,7 +915,7 @@ def render_text_llm_settings(tr):
             key="text_model_input"
         )
 
-    # 组合完整的模型名称
+    # 組合完整的模型名稱
     st_text_model_name = normalize_openai_compatible_model_name(model_name_input)
 
     st_text_api_key = st.text_input(
@@ -947,7 +950,7 @@ def render_text_llm_settings(tr):
 
     text_generation_params = render_llm_generation_settings(tr, "text")
 
-    # 添加测试连接按钮
+    # 新增測試連線按鈕
     if st.button(tr("Test Connection"), key="test_text_connection"):
         test_errors = []
         if not st_text_api_key:
@@ -974,13 +977,13 @@ def render_text_llm_settings(tr):
                         st.error(message)
                 except Exception as e:
                     st.error(f"{tr('Connection test error')}: {str(e)}")
-                    logger.error(f"OpenAI 兼容 文案生成模型连接测试失败: {str(e)}")
+                    logger.error(f"OpenAI 相容 文案生成模型連線測試失敗: {str(e)}")
 
-    # 验证和保存配置
+    # 驗證和儲存配置
     text_validation_errors = []
     text_config_changed = False
 
-    # 验证模型名称
+    # 驗證模型名稱
     if st_text_model_name:
         is_valid, error_msg = validate_openai_compatible_model_name(st_text_model_name, "文案生成")
         if is_valid:
@@ -992,7 +995,7 @@ def render_text_llm_settings(tr):
         else:
             text_validation_errors.append(error_msg)
 
-    # 验证 API 密钥
+    # 驗證 API 金鑰
     if st_text_api_key:
         is_valid, error_msg = validate_api_key(st_text_api_key, "文案生成")
         if is_valid:
@@ -1004,7 +1007,7 @@ def render_text_llm_settings(tr):
         else:
             text_validation_errors.append(error_msg)
 
-    # 验证 Base URL（可选）
+    # 驗證 Base URL（可選）
     if st_text_base_url:
         is_valid, error_msg = validate_base_url(st_text_base_url, "文案生成")
         if is_valid:
@@ -1018,20 +1021,20 @@ def render_text_llm_settings(tr):
 
     text_config_changed |= save_llm_generation_settings("text", text_generation_params)
 
-    # 显示验证错误
+    # 顯示驗證錯誤
     show_config_validation_errors(text_validation_errors)
 
-    # 保存配置
+    # 儲存配置
     if text_config_changed and not text_validation_errors:
         try:
             config.save_config()
-            # 清除缓存，确保下次使用新配置
+            # 清除快取，確保下次使用新配置
             UnifiedLLMService.clear_cache()
             if st_text_api_key or st_text_base_url or st_text_model_name:
                 st.success(tr("Text model config saved"))
         except Exception as e:
             st.error(f"{tr('Failed to save config')}: {str(e)}")
-            logger.error(f"保存文案生成配置失败: {str(e)}")
+            logger.error(f"儲存文案生成配置失敗: {str(e)}")
 
     # # Cloudflare 特殊配置
     # if text_provider == 'cloudflare':

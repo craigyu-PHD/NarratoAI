@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import warnings
 from enum import Enum
 from typing import Any, List, Optional, Union
@@ -159,7 +161,7 @@ class VideoParams(BaseModel):
 
 class VideoClipParams(BaseModel):
     """
-    NarratoAI 数据模型
+    一站式影音工作台資料模型
     """
     video_clip_json: Optional[list] = Field(default=[], description="LLM 生成的视频剪辑脚本内容")
     video_clip_json_path: Optional[str] = Field(default="", description="LLM 生成的视频剪辑脚本路径")
@@ -168,14 +170,14 @@ class VideoClipParams(BaseModel):
     original_subtitle_path: Optional[str] = Field(default="", description="原视频字幕路径")
     original_subtitle_paths: Optional[List[str]] = Field(default=[], description="原视频字幕路径列表")
     video_aspect: Optional[VideoAspect] = Field(default=VideoAspect.portrait.value, description="视频比例")
-    video_language: Optional[str] = Field(default="zh-CN", description="视频语言")
+    video_language: Optional[str] = Field(default="zh-TW", description="影片語言")
 
     # video_clip_duration: Optional[int] = 5      # 视频片段时长
     # video_count: Optional[int] = 1      # 视频片段数量
     # video_source: Optional[str] = "local"
     # video_concat_mode: Optional[VideoConcatMode] = VideoConcatMode.random.value
 
-    voice_name: Optional[str] = Field(default="zh-CN-YunjianNeural", description="语音名称")
+    voice_name: Optional[str] = Field(default="zh-TW-HsiaoChenNeural", description="語音名稱")
     voice_volume: Optional[float] = Field(default=AudioVolumeDefaults.VOICE_VOLUME, description="解说语音音量")
     voice_rate: Optional[float] = Field(default=1.0, description="语速")
     voice_pitch: Optional[float] = Field(default=1.0, description="语调")

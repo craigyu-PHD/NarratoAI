@@ -1,172 +1,80 @@
 <div align="center">
-<h1 align="center"> NarratoAI 😎📽️ </h1>
-<h3 align="center">一站式 AI 影视解说+自动化剪辑工具🎬🎞️ </h3>
+<h1 align="center">一站式影音工作台</h1>
+<h3 align="center">臺灣繁中版的一站式影音研究與製作介面</h3>
 
 <p align="center">
-  📖 <a href="README-en.md">English</a> | 简体中文 | <a href="https://www.narratoai.co">☁️ <b>云端版入口 (NarratoAI.cn)</b></a>
+  以繁體中文介面、臺灣常用社群平台格式與可擴充的 API 架構為核心。
 </p>
 
-<br>
-
-NarratoAI 是一款自动化影视解说工具，基于 LLM 实现文案撰写、自动化视频剪辑、配音和字幕生成的一站式流程，助力高效内容创作。支持本地部署开源版及 [云端托管版](https://www.narratoai.co)。
-
-<br>
-
- [![GitHub stars](https://img.shields.io/github/stars/linyqh/NarratoAI?style=for-the-badge)](https://github.com/linyqh/NarratoAI/stargazers) [![GitHub issues](https://img.shields.io/github/issues/linyqh/NarratoAI?style=for-the-badge)](https://github.com/linyqh/NarratoAI/issues) [![madewithlove](https://img.shields.io/badge/made_with-%E2%9D%A4-red?style=for-the-badge&labelColor=orange)](https://github.com/linyqh/NarratoAI)
-
-<br>
-
-<a href="https://github.com/linyqh/NarratoAI/wiki" target="_blank">💬 加入开源社群，获取项目动态和最新资讯</a>
-
-<br>
-
-<h2><a href="https://p9mf6rjv3c.feishu.cn/wiki/SP8swLLZki5WRWkhuFvc2CyInDg?from=from_copylink" target="_blank">🎉🎉🎉 官方文档 🎉🎉🎉</a> </h2>
-
-### 界面预览
-
-![](docs/index-zh.png)
-
+<p align="center">
+  <a href="https://share.streamlit.io/">Streamlit Community Cloud</a> ·
+  <a href="https://github.com/craigyu-PHD/NarratoAI">GitHub 倉庫</a>
+</p>
 </div>
 
-## 最新资讯
-- 2026.07.02 发布新版本 0.8.4，升级豆包语音 TTS 新版 API Key 配置并保留旧版凭据兼容
-- 2026.06.10 发布新版本 0.8.1，**大版本更新**，优化多个核心流程
-- 2026.04.27 发布新版本 0.7.9，新增 **Fun-ASR一键转录字幕**
-- 2026.04.03 发布新版本 0.7.8，重构纪录片逐帧分析链路，统一共享服务并优化抽帧、缓存、视觉并发与文案生成流程
-- 2026.03.27 发布新版本 0.7.7，出于安全考虑，已移除 LiteLLM 依赖，统一使用 OpenAI 兼容请求链路
-- 2025.11.20 发布新版本 0.7.5，新增 [IndexTTS-1.5](https://github.com/index-tts/index-tts) 语音克隆支持
-- 2025.10.15 发布新版本 0.7.3，升级大模型供应商管理能力
-- 2025.09.10 发布新版本 0.7.2，新增腾讯云tts
-- 2025.08.18 发布新版本 0.7.1，支持 **语音克隆** 和 最新大模型
-- 2025.05.11 发布新版本 0.6.0，支持 **短剧解说** 和 优化剪辑流程
-- 2025.03.06 发布新版本 0.5.2，支持 DeepSeek R1 和 DeepSeek V3 模型进行短剧混剪
-- 2024.12.16 发布新版本 0.3.9，支持阿里 Qwen2-VL 模型理解视频；支持短剧混剪
-- 2024.11.24 开通 discord 社群：https://discord.com/invite/V2pbAqqQNb
-- 2024.11.11 迁移开源社群，欢迎加入！ [加入官方社群](https://github.com/linyqh/NarratoAI/wiki)
-- 2024.11.10 发布官方文档，详情参见 [官方文档](https://p9mf6rjv3c.feishu.cn/wiki/SP8swLLZki5WRWkhuFvc2CyInDg)
-- 2024.11.10 发布新版本 v0.3.5；优化视频剪辑流程，
+## 這個專案在做什麼
 
-## 重磅福利 🎉
+這是一個以 Streamlit 為前端的一站式影音工作台，主要用來把「影片主題、文案、配音、字幕、剪輯、成片」串成一個可操作的流程。
 
-> 即日起全面支持硅基流动！注册即享2000万免费Token（价值16元平台配额），剪辑10分钟视频仅需0.1元！  
-> 
-> 🔥 快速领福利：  
-> 1️⃣ 点击链接注册：https://cloud.siliconflow.cn/i/MI9PgHwB  
-> 2️⃣ 使用手机号登录，**务必填写邀请码：MI9PgHwB**  
-> 3️⃣ 领取16元配额，极速体验高性价比AI剪辑  
-> 
-> 💡 小成本大创作：  
-> 硅基流动API Key一键接入，智能剪辑效率翻倍！  
-> （注：邀请码为福利领取唯一凭证，注册后自动到账）  
-> 
-> 立即行动，用「MI9PgHwB」解锁你的AI生产力！
+目前這個臺灣版會優先朝下面方向整理：
 
+- 全介面繁體中文化
+- 以臺灣常用語彙與說明方式呈現
+- 預設輸出格式偏向 YouTube Shorts、Instagram Reels、Facebook Reels、Threads
+- 預設語音與字幕流程以中文使用情境為主
+- 保留可調整的 API 與模型架構，方便後續擴充
 
-## ⚠️谨防被骗 📢
+## 主要功能
 
-_**1. NarratoAI 是一款完全免费的软件，近期在社交媒体(抖音,B站等)上发现，有人将 NarratoAI 改名后售卖，下面是部分截图，请大家务必提高警惕，切勿上当受骗**_
+- 影片主題輸入與解說指令碼生成
+- 影片片段裁切與合成
+- 語音合成與語音預覽
+- 字幕生成、遮罩與燒錄
+- 社群平台格式預設
+- 剪映草稿匯出
+- API 供應商與模型參數設定
 
----
+## 安裝與上手
 
-<div style="display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-start; gap: 10px;">
-  <img src="https://github.com/user-attachments/assets/9cc0e5e4-bd5b-4655-b5ef-7d9085cdbc50" alt="诈骗截图 1" style="width: 23%; max-width: 250px; height: auto; border: 1px solid #ddd; border-radius: 5px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1);">
-  <img src="https://github.com/user-attachments/assets/464b877c-b061-4856-8260-a0ef6fad7e52" alt="诈骗截图 2" style="width: 23%; max-width: 250px; height: auto; border: 1px solid #ddd; border-radius: 5px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1);">
-  <img src="https://github.com/user-attachments/assets/9d7a6ea9-4bca-42b5-a61e-7e464037930f" alt="诈骗截图 3" style="width: 23%; max-width: 250px; height: auto; border: 1px solid #ddd; border-radius: 5px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1);">
-  <img src="https://github.com/user-attachments/assets/09eeb94d-c670-4d7d-ba19-c0468bed3291" alt="诈骗截图 4" style="width: 23%; max-width: 250px; height: auto; border: 1px solid #ddd; border-radius: 5px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1);">
-</div>
+### 本機執行
 
----
-
-## 未来计划 🥳
-- [x] windows 整合包发布
-- [x] 优化剧情生成流程，提升生成效果
-- [x] 发布 0.3.5 整合包
-- [x] 支持阿里 Qwen2-VL 大模型理解视频
-- [x] 支持 TwelveLabs Pegasus 作为可选的视频理解后端（原生理解整段画面以挑选高光、生成解说；可选启用，设置 `vision_llm_provider = "twelvelabs"`）
-- [x] 支持短剧混剪
-  - [x] 一键合并素材
-  - [x] 一键转录
-  - [x] 一键清理缓存
-- [x] 支持导出剪映草稿
-- [X] 支持短剧解说
-- [ ] 主角人脸匹配
-- [ ] 支持根据口播，文案，视频素材自动匹配
-- [X] 支持更多 TTS 引擎
-- [ ] ...
-
-## 快速启动 🚀
-
-### 方式一：macos Docker 部署（macos 推荐）
 ```bash
-# 1. 克隆项目
-git clone https://github.com/linyqh/NarratoAI.git
+git clone https://github.com/craigyu-PHD/NarratoAI.git
 cd NarratoAI
-
-# 2. 一键部署
-docker compose up -d
-
-# 3. 访问应用
-# 浏览器打开 http://localhost:8501
-```
-### 方式二：整合包（Windows 推荐）
-> *关注微信公众号 **NarratoAI 助手** 右下角菜单栏获取下载链接*
-
-### 方式三：本地运行
-```bash
-# 1. 克隆项目
-git clone https://github.com/linyqh/NarratoAI.git
-cd NarratoAI
-
-# 2. 使用 uv 安装依赖
-uv sync
-
-# 3. 复制配置文件
 cp config.example.toml config.toml
-
-# 4. 编辑 config.toml，配置你的 API 密钥
-
-# 5. 启动应用
+uv sync
 uv run streamlit run webui.py --server.maxUploadSize=2048
-
-# 6. 访问应用
-# 浏览器打开 http://localhost:8501
 ```
 
-## 配置要求 📦
+### Streamlit Community Cloud
 
-- 建议最低 CPU 4核或以上，内存 8G 或以上，显卡非必须
-- Windows 10/11 或 MacOS 11.0 以上系统
-- [Python 3.12+](https://www.python.org/downloads/)
+1. 把這個 GitHub 倉庫連到 Streamlit Community Cloud
+2. 設定入口檔案為 `webui.py`
+3. 在 Cloud 中補好必要的環境變數與 API Key
+4. 重新部署
 
-## 反馈建议 📢
+## 你需要先準備的東西
 
-👏 1. 可以提交 [issue](https://github.com/linyqh/NarratoAI/issues)或者 [pull request](https://github.com/linyqh/NarratoAI/pulls)
+- 一個 GitHub 帳號
+- 一個 Streamlit Community Cloud 帳號
+- 至少一組可用的 LLM API
+- 視需求準備文字轉語音與素材來源 API
 
-💬 2. [加入开源社区交流群](https://github.com/linyqh/NarratoAI/wiki)
+## 目前的使用限制
 
-📷 3. 关注公众号【NarratoAI助手】，掌握最新资讯
+- 這不是一個「完全免設定就能直接出片」的產品
+- 影片生成、配音、字幕與素材抓取都可能依賴外部 API
+- 若 API 金鑰、Base URL 或模型名稱填錯，部分功能會無法使用
+- Streamlit Community Cloud 適合展示與研究，不適合高負載正式營運
 
-## 参考项目 📚
-- https://github.com/FujiwaraChoki/MoneyPrinter
-- https://github.com/harry0703/MoneyPrinterTurbo
+## 臺灣版重點
 
-该项目基于以上项目重构而来，增加了影视解说功能，感谢大佬的开源精神 🥳🥳🥳 
+- 繁體中文介面
+- 繁中習慣用語
+- 社群平台格式改成臺灣常用輸出
+- 優先保留 YouTube Shorts、Instagram、Facebook、Threads 的影片比例設定
 
-## 请作者喝一杯咖啡 ☕️
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/user-attachments/assets/5038ccfb-addf-4db1-9966-99415989fd0c" alt="Image 1" style="width: 350px; height: 350px; margin: auto;"/>
-  <img src="https://github.com/user-attachments/assets/07d4fd58-02f0-425c-8b59-2ab94b4f09f8" alt="Image 2" style="width: 350px; height: 350px; margin: auto;"/>
-</div>
+## 授權與來源
 
-## 赞助
-<a href="https://dartnode.com">
-  <img src="https://dartnode.com/_branding/white_color_full.png" alt="Powered by DartNode" style="background-color: #333; padding: 10px; border-radius: 4px;">
-</a>
+本專案基於原始 NarratoAI 專案重整與在地化修改，後續會持續依照臺灣使用情境調整。
 
-## 许可证 📝
-
-点击查看 [`LICENSE`](LICENSE) 文件
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=linyqh/NarratoAI&type=Date)](https://star-history.com/#linyqh/NarratoAI&Date)

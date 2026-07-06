@@ -3,6 +3,7 @@ OpenAI 兼容提供商实现
 
 使用 OpenAI 官方 SDK 调用 OpenAI 兼容接口，支持文本和视觉模型。
 """
+from __future__ import annotations
 
 import asyncio
 import io

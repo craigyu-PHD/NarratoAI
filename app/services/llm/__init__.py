@@ -14,6 +14,7 @@ NarratoAI 大模型服务模块
 支持的供应商:
 视觉模型/文本模型: OpenAI 兼容接口（可对接 OpenAI、DeepSeek、Gemini 网关、Qwen 网关等）
 """
+from __future__ import annotations
 
 from .manager import LLMServiceManager
 from .base import BaseLLMProvider, VisionModelProvider, TextModelProvider

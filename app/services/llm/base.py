@@ -3,6 +3,7 @@
 
 定义了统一的大模型服务接口，包括视觉模型和文本生成模型的抽象基类
 """
+from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Optional, Union

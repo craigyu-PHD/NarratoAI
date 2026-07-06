@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import streamlit as st
 import os
 import shutil
@@ -12,27 +14,27 @@ from app.utils import utils
 INDEXTTS_REFERENCE_AUDIO_SOURCE_DIR = "/Users/viccy/Downloads/tts-mp3-clone/mp3"
 INDEXTTS_REFERENCE_AUDIO_COPY_SUBDIR = "indextts_refs"
 INDEXTTS_REFERENCE_AUDIO_MAP = [
-    ("yingshijieshuo-zh-male.mp3", "影视解说", "Film Narration"),
-    ("maikeashe-zh-male.mp3", "麦克阿瑟", "Macintosh"),
-    ("dong-yuhui-zh-male.mp3", "董宇辉", "Dong Yuhui"),
-    ("fangzhenren-ad-fake-news-zh-male.mp3", "仿真人", "Realistic Human"),
-    ("fengyin-jilupian-jieshuo-zh-male.mp3", "风吟纪录片解说", "Fengyin Documentary Narration"),
-    ("guwo-dianying-jieshuo-zh-male.mp3", "顾我电影解说", "Guwo Film Narration"),
-    ("jia-xiaojun-final-zh-male.mp3", "贾小军", "Jia Xiaojun"),
-    ("junshi-zh-male.mp3", "军事解说", "Military Narration"),
-    ("qi-tongwei-v2-zh-male.mp3", "祁同伟", "Qi Tongwei"),
-    ("saima-niang-mambo-oye-zh-female.mp3", "赛马娘曼波欧耶版", "Uma Musume Mambo Oye Version"),
-    ("shejian-shangde-zhongguo-zh-male.mp3", "舌尖上的中国", "A Bite of China"),
-    ("xiaoming-jianmo-zh-male.mp3", "小明剑魔", "Xiaoming Sword Demon"),
-    ("xin-youxi-jieshuo-zh-male.mp3", "新游戏解说", "New Game Narration"),
+    ("yingshijieshuo-zh-male.mp3", "影視解說", "Film Narration"),
+    ("maikeashe-zh-male.mp3", "麥克阿瑟", "Macintosh"),
+    ("dong-yuhui-zh-male.mp3", "董宇輝", "Dong Yuhui"),
+    ("fangzhenren-ad-fake-news-zh-male.mp3", "模擬人", "Realistic Human"),
+    ("fengyin-jilupian-jieshuo-zh-male.mp3", "風吟紀錄片解說", "Fengyin Documentary Narration"),
+    ("guwo-dianying-jieshuo-zh-male.mp3", "顧我電影解說", "Guwo Film Narration"),
+    ("jia-xiaojun-final-zh-male.mp3", "賈小軍", "Jia Xiaojun"),
+    ("junshi-zh-male.mp3", "軍事解說", "Military Narration"),
+    ("qi-tongwei-v2-zh-male.mp3", "祁同偉", "Qi Tongwei"),
+    ("saima-niang-mambo-oye-zh-female.mp3", "賽馬娘曼波歐耶版", "Uma Musume Mambo Oye Version"),
+    ("shejian-shangde-zhongguo-zh-male.mp3", "舌尖上的中國", "A Bite of China"),
+    ("xiaoming-jianmo-zh-male.mp3", "小明劍魔", "Xiaoming Sword Demon"),
+    ("xin-youxi-jieshuo-zh-male.mp3", "新遊戲解說", "New Game Narration"),
     ("xinzhong-zhicheng-zh-male.mp3", "心中之城", "City in the Heart"),
-    ("alex-chikna-en-male.mp3", "亚历克斯", "Alex Chikna"),
+    ("alex-chikna-en-male.mp3", "亞歷克斯", "Alex Chikna"),
     ("alle-en-unknown.mp3", "艾莉", "ALLE"),
-    ("calm-normal-en-unknown.mp3", "沉稳男声", "Calm Normal"),
-    ("donald-j-trump-noise-reduction-en-male.mp3", "唐纳德·特朗普", "Donald J. Trump"),
-    ("elite-en-unknown.mp3", "精英男声", "ELITE"),
-    ("horror-en-unknown.mp3", "惊悚男声", "Horror"),
-    ("meiqu-kelong-en-unknown.mp3", "美式男声", "US Clone"),
+    ("calm-normal-en-unknown.mp3", "沉穩男聲", "Calm Normal"),
+    ("donald-j-trump-noise-reduction-en-male.mp3", "唐納德·特朗普", "Donald J. Trump"),
+    ("elite-en-unknown.mp3", "精英男聲", "ELITE"),
+    ("horror-en-unknown.mp3", "驚悚男聲", "Horror"),
+    ("meiqu-kelong-en-unknown.mp3", "美式男聲", "US Clone"),
     ("sarah-en-female.mp3", "莎拉", "Sarah"),
 ]
 INDEXTTS_REFERENCE_AUDIO_EXTENSIONS = (".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg")
@@ -45,6 +47,27 @@ LOCAL_TTS_ENGINES = {
     config.INDEXTTS2_ENGINE,
     config.OMNIVOICE_ENGINE,
 }
+
+TAIWAN_VOICE_PRIORITY = (
+    "zh-tw-hsiaochenneural",
+    "zh-tw-hsiaoyuneural",
+    "zh-tw-yunjheneural",
+)
+
+
+def _sort_taiwan_voice_first(voices):
+    def sort_key(voice_name):
+        lower = str(voice_name).lower()
+        for index, prefix in enumerate(TAIWAN_VOICE_PRIORITY):
+            if lower.startswith(prefix):
+                return (0, index, lower)
+        if lower.startswith("zh-tw"):
+            return (0, len(TAIWAN_VOICE_PRIORITY), lower)
+        if lower.startswith("zh"):
+            return (1, lower)
+        return (2, lower)
+
+    return sorted(voices, key=sort_key)
 
 
 def _normalize_source_pills_value(value, option_labels, default_value, tr=lambda key: key):
@@ -60,18 +83,18 @@ def _normalize_source_pills_value(value, option_labels, default_value, tr=lambda
 
 
 def get_soulvoice_voices():
-    """获取 SoulVoice 语音列表"""
-    # 检查是否配置了 SoulVoice API key
+    """獲取 SoulVoice 語音列表"""
+    # 檢查是否配置了 SoulVoice API key
     api_key = config.soulvoice.get("api_key", "")
     if not api_key:
         return []
 
-    # 只返回一个 SoulVoice 选项，音色通过输入框自定义
+    # 只返回一個 SoulVoice 選項，音色透過輸入框自定義
     return ["soulvoice:custom"]
 
 
 def get_tts_engine_options(tr=lambda key: key):
-    """获取TTS引擎选项"""
+    """獲取TTS引擎選項"""
     engine_options = {
         config.INDEXTTS_ENGINE: config.INDEXTTS_DISPLAY_NAME,
         config.INDEXTTS2_ENGINE: config.INDEXTTS2_DISPLAY_NAME,
@@ -90,7 +113,7 @@ def get_tts_engine_options(tr=lambda key: key):
 
 
 def get_tts_engine_deployment_label(tts_engine, tr=lambda key: key):
-    """获取TTS引擎部署类型标签"""
+    """獲取TTS引擎部署型別標籤"""
     if tts_engine in LOCAL_TTS_ENGINES:
         return tr("Local Deployment")
 
@@ -98,13 +121,13 @@ def get_tts_engine_deployment_label(tts_engine, tr=lambda key: key):
 
 
 def format_tts_engine_option(tts_engine, display_name, tr=lambda key: key):
-    """格式化TTS引擎下拉显示名"""
+    """格式化TTS引擎下拉顯示名"""
     deployment_label = get_tts_engine_deployment_label(tts_engine, tr)
     return f"{display_name} [{deployment_label}]"
 
 
 def get_tts_engine_descriptions(tr=lambda key: key):
-    """获取TTS引擎详细描述"""
+    """獲取TTS引擎詳細描述"""
     return {
         "edge_tts": {
             "title": "Edge TTS",
@@ -158,7 +181,7 @@ def get_tts_engine_descriptions(tr=lambda key: key):
 
 
 def infer_indextts_reference_audio_language(filename):
-    """根据文件名推断参考音频语言"""
+    """根據檔名推斷參考音訊語言"""
     lower_filename = filename.lower()
     if "-zh-" in lower_filename:
         return "zh"
@@ -168,7 +191,7 @@ def infer_indextts_reference_audio_language(filename):
 
 
 def get_indextts_reference_audio_options():
-    """获取本地 IndexTTS-1.5 参考音频选项"""
+    """獲取本地 IndexTTS-1.5 參考音訊選項"""
     options = []
     mapped_files = set()
 
@@ -206,11 +229,11 @@ def get_indextts_reference_audio_options():
 
 
 def format_indextts_reference_audio_option(option):
-    """格式化 IndexTTS-1.5 参考音频下拉显示名"""
+    """格式化 IndexTTS-1.5 參考音訊下拉顯示名"""
     zh_name = option.get("zh", "")
     en_name = option.get("en", "")
     language = option.get("language", "unknown")
-    ui_language = str(st.session_state.get("ui_language", "zh-CN")).lower()
+    ui_language = str(st.session_state.get("ui_language", "zh")).lower()
 
     if ui_language.startswith("en"):
         display_name = en_name or zh_name or option.get("filename", "")
@@ -233,7 +256,7 @@ def format_indextts_reference_audio_option(option):
 
 
 def get_indextts_reference_audio_index(options, saved_reference_audio):
-    """根据已保存的参考音频文件匹配下拉选项索引"""
+    """根據已儲存的參考音訊檔案匹配下拉選項索引"""
     if not options:
         return 0
 
@@ -246,7 +269,7 @@ def get_indextts_reference_audio_index(options, saved_reference_audio):
 
 
 def copy_indextts_reference_audio(source_path):
-    """复制一份参考音频到项目存储目录，并返回复制后的路径"""
+    """複製一份參考音訊到專案儲存目錄，並返回複製後的路徑"""
     if not source_path or not os.path.isfile(source_path):
         return ""
 
@@ -267,7 +290,7 @@ def copy_indextts_reference_audio(source_path):
 
 
 def load_bgm_tracks_metadata():
-    """读取 BGM 资源描述信息。"""
+    """讀取 BGM 資源描述資訊。"""
     if not os.path.isfile(BGM_TRACKS_JSON):
         return {}
 
@@ -292,7 +315,7 @@ def load_bgm_tracks_metadata():
 
 
 def get_bgm_resource_options():
-    """获取 BGM 资源目录中的音频选项。"""
+    """獲取 BGM 資源目錄中的音訊選項。"""
     options = []
     metadata = load_bgm_tracks_metadata()
     added_files = set()
@@ -334,7 +357,7 @@ def get_bgm_resource_options():
 
 
 def format_bgm_resource_option(option):
-    """格式化 BGM 资源下拉显示名。"""
+    """格式化 BGM 資源下拉顯示名。"""
     title = option.get("title") or os.path.splitext(option.get("filename", ""))[0]
     style = option.get("style", "")
     category = option.get("category", "")
@@ -347,7 +370,7 @@ def format_bgm_resource_option(option):
 
 
 def get_bgm_resource_index(options, saved_bgm_file):
-    """根据已保存的 BGM 文件匹配下拉选项索引。"""
+    """根據已儲存的 BGM 檔案匹配下拉選項索引。"""
     if not options:
         return 0
 
@@ -360,7 +383,7 @@ def get_bgm_resource_index(options, saved_bgm_file):
 
 
 def get_audio_mime_type(audio_path):
-    """根据音频文件扩展名返回 MIME 类型"""
+    """根據音訊副檔名返回 MIME 型別"""
     extension = os.path.splitext(audio_path or "")[1].lower()
     if extension == ".wav":
         return "audio/wav"
@@ -376,7 +399,7 @@ def get_audio_mime_type(audio_path):
 
 
 def render_reference_audio_preview_button(reference_audio, key, tr, preview_state_key="indextts_reference_audio_preview_path"):
-    """渲染参考音频试听按钮"""
+    """渲染參考音訊試聽按鈕"""
     can_preview = bool(reference_audio and os.path.isfile(reference_audio))
     if st.button(
         " ",
@@ -390,7 +413,7 @@ def render_reference_audio_preview_button(reference_audio, key, tr, preview_stat
 
 
 def render_indextts_reference_audio_selector(tr, tts_config, key_prefix):
-    """渲染 IndexTTS 系列共用的参考音频选择器。"""
+    """渲染 IndexTTS 系列共用的參考音訊選擇器。"""
     saved_reference_audio = tts_config.get("reference_audio", "")
     reference_audio_source_labels = {
         "resource": "Select from Resource Directory",
@@ -406,7 +429,6 @@ def render_indextts_reference_audio_selector(tr, tts_config, key_prefix):
         saved_reference_audio_source,
         tr,
     )
-    st.session_state[reference_audio_source_key] = default_reference_audio_source
 
     st.markdown(f"**{tr('Reference Audio Path')}**")
     reference_audio_source = st.pills(
@@ -487,7 +509,7 @@ def render_indextts_reference_audio_selector(tr, tts_config, key_prefix):
 
 
 def render_bgm_preview_button(bgm_file, key, tr):
-    """渲染 BGM 试听按钮。"""
+    """渲染 BGM 試聽按鈕。"""
     can_preview = bool(bgm_file and os.path.isfile(bgm_file))
     if st.button(
         " ",
@@ -501,13 +523,13 @@ def render_bgm_preview_button(bgm_file, key, tr):
 
 
 def is_valid_azure_voice_name(voice_name: str) -> bool:
-    """检查是否为有效的Azure音色名称格式"""
+    """檢查是否為有效的Azure音色名稱格式"""
     if not voice_name or not isinstance(voice_name, str):
         return False
 
     voice_name = voice_name.strip()
 
-    # Azure音色名称通常格式为: [语言]-[地区]-[名称]Neural
+    # Azure音色名稱通常格式為: [語言]-[地區]-[名稱]Neural
     # 例如: zh-CN-YunzeNeural, en-US-AvaMultilingualNeural
     import re
     pattern = r'^[a-z]{2}-[A-Z]{2}-\w+Neural$'
@@ -515,42 +537,42 @@ def is_valid_azure_voice_name(voice_name: str) -> bool:
 
 
 def render_audio_panel(tr):
-    """渲染音频设置面板"""
+    """渲染音訊設定面板"""
     with st.container(border=True):
         st.write(tr("Audio Settings"))
 
-        # 渲染TTS设置
+        # 渲染TTS設定
         render_tts_settings(tr)
 
-    # 背景音乐独立成框，放在音频设置下方
+    # 背景音樂獨立成框，放在音訊設定下方
     render_bgm_panel(tr)
 
 
 def render_bgm_panel(tr):
-    """渲染背景音乐设置面板"""
+    """渲染背景音樂設定面板"""
     with st.container(border=True):
         render_bgm_settings(tr)
 
 
 def render_tts_settings(tr):
-    """渲染TTS(文本转语音)设置"""
+    """渲染TTS(文字轉語音)設定"""
 
-    # 1. TTS引擎选择器
-    # st.subheader("TTS引擎选择")
+    # 1. TTS引擎選擇器
+    # st.subheader("TTS引擎選擇")
 
     engine_options = get_tts_engine_options(tr)
     engine_descriptions = get_tts_engine_descriptions(tr)
 
-    # 获取保存的TTS引擎设置
+    # 獲取儲存的TTS引擎設定
     saved_tts_engine = config.normalize_tts_engine_name(
         config.ui.get("tts_engine", config.INDEXTTS_ENGINE)
     )
 
-    # 确保保存的引擎在可用选项中
+    # 確保儲存的引擎在可用選項中
     if saved_tts_engine not in engine_options:
         saved_tts_engine = config.INDEXTTS_ENGINE
 
-    # TTS引擎选择下拉框
+    # TTS引擎選擇下拉框
     selected_engine = st.selectbox(
         tr("Select TTS Engine"),
         options=list(engine_options.keys()),
@@ -559,11 +581,11 @@ def render_tts_settings(tr):
         help=tr("Select TTS Engine Help")
     )
 
-    # 保存TTS引擎选择
+    # 儲存TTS引擎選擇
     config.ui["tts_engine"] = selected_engine
     st.session_state['tts_engine'] = selected_engine
 
-    # 2. 显示引擎详细说明
+    # 2. 顯示引擎詳細說明
     if selected_engine in engine_descriptions:
         desc = engine_descriptions[selected_engine]
 
@@ -574,7 +596,7 @@ def render_tts_settings(tr):
             if desc['registration']:
                 st.markdown(f"**{tr('Registration URL')}:** [{desc['registration']}]({desc['registration']})")
 
-    # 3. 根据选择的引擎渲染对应的配置界面
+    # 3. 根據選擇的引擎渲染對應的配置介面
     # st.subheader("引擎配置")
 
     if selected_engine == "edge_tts":
@@ -596,35 +618,40 @@ def render_tts_settings(tr):
     elif selected_engine == "doubaotts":
         render_doubaotts_settings(tr)
 
-    # 4. 试听功能
+    # 4. 試聽功能
     render_voice_preview_new(tr, selected_engine)
 
 
 def render_edge_tts_settings(tr):
-    """渲染 Edge TTS 引擎设置"""
-    # 获取 Edge TTS 支持的全部语言和音色
-    edge_voices = voice.get_all_edge_voices()
+    """渲染 Edge TTS 引擎設定"""
+    # 獲取 Edge TTS 支援的全部語言和音色
+    edge_voices = _sort_taiwan_voice_first(voice.get_all_edge_voices())
 
-    # 创建友好的显示名称
+    # 建立友好的顯示名稱
     friendly_names = {}
     for v in edge_voices:
         friendly_names[v] = v.replace("Female", tr("Female")).replace("Male", tr("Male")).replace("Neural", "")
 
-    # 获取保存的语音设置
-    saved_voice_name = config.ui.get("edge_voice_name", "zh-CN-XiaoxiaoNeural-Female")
+    # 獲取儲存的語音設定
+    saved_voice_name = config.ui.get("edge_voice_name", "zh-TW-HsiaoChenNeural-Female")
 
-    # 确保保存的音色在可用列表中
+    # 確保儲存的音色在可用列表中
     if saved_voice_name not in friendly_names:
-        # 选择与UI语言匹配的第一个语音
+        # 優先選擇台灣聲線
         for v in edge_voices:
-            if v.lower().startswith(st.session_state.get("ui_language", "zh-CN").lower()):
+            if v.lower().startswith("zh-tw"):
                 saved_voice_name = v
                 break
         else:
-            # 如果没找到匹配的，使用第一个
-            saved_voice_name = edge_voices[0] if edge_voices else ""
+            for v in edge_voices:
+                if v.lower().startswith("zh"):
+                    saved_voice_name = v
+                    break
+            else:
+                # 如果沒找到匹配的，使用第一個
+                saved_voice_name = edge_voices[0] if edge_voices else ""
 
-    # 音色选择下拉框
+    # 音色選擇下拉框
     selected_friendly_name = st.selectbox(
         tr("Voice Selection"),
         options=list(friendly_names.values()),
@@ -632,12 +659,12 @@ def render_edge_tts_settings(tr):
         help=tr("Select Edge TTS Voice")
     )
 
-    # 获取实际的语音名称
+    # 獲取實際的語音名稱
     voice_name = list(friendly_names.keys())[
         list(friendly_names.values()).index(selected_friendly_name)
     ]
 
-    # 显示音色信息
+    # 顯示音色資訊
     with st.expander(tr("Edge TTS Voice Description"), expanded=False):
         st.write(tr("Loaded voice count").format(count=len(edge_voices)))
         for v in edge_voices:
@@ -646,9 +673,9 @@ def render_edge_tts_settings(tr):
             st.write(f"• {name} ({gender})")
 
     config.ui["edge_voice_name"] = voice_name
-    config.ui["voice_name"] = voice_name  # 兼容性
+    config.ui["voice_name"] = voice_name  # 相容性
 
-    # 音量调节
+    # 音量調節
     voice_volume = st.slider(
         tr("Voice Volume"),
         min_value=0,
@@ -660,7 +687,7 @@ def render_edge_tts_settings(tr):
     config.ui["edge_volume"] = voice_volume
     st.session_state['voice_volume'] = voice_volume / 100.0
 
-    # 语速调节
+    # 語速調節
     voice_rate = st.slider(
         tr("Voice Rate"),
         min_value=0.5,
@@ -672,7 +699,7 @@ def render_edge_tts_settings(tr):
     config.ui["edge_rate"] = voice_rate
     st.session_state['voice_rate'] = voice_rate
 
-    # 语调调节
+    # 語調調節
     voice_pitch = st.slider(
         tr("Voice Pitch"),
         min_value=-50,
@@ -682,13 +709,13 @@ def render_edge_tts_settings(tr):
         help=tr("Voice Pitch Help Percent")
     )
     config.ui["edge_pitch"] = voice_pitch
-    # 转换为比例值
+    # 轉換為比例值
     st.session_state['voice_pitch'] = 1.0 + (voice_pitch / 100.0)
 
 
 def render_azure_speech_settings(tr):
-    """渲染 Azure Speech Services 引擎设置"""
-    # 服务区域配置
+    """渲染 Azure Speech Services 引擎設定"""
+    # 服務區域配置
     azure_speech_region = st.text_input(
         tr("Service Region"),
         value=config.azure.get("speech_region", ""),
@@ -698,34 +725,34 @@ def render_azure_speech_settings(tr):
 
     # API Key配置
     azure_speech_key = st.text_input(
-        "API Key",
+        tr("Speech Key"),
         value=config.azure.get("speech_key", ""),
         type="password",
         help=tr("Azure Speech Key Help")
     )
 
-    # 保存Azure配置
+    # 儲存Azure配置
     config.azure["speech_region"] = azure_speech_region
     config.azure["speech_key"] = azure_speech_key
 
-    # 音色名称输入框
-    saved_voice_name = config.ui.get("azure_voice_name", "zh-CN-XiaoxiaoMultilingualNeural")
+    # 音色名稱輸入框
+    saved_voice_name = config.ui.get("azure_voice_name", "zh-TW-HsiaoChenNeural")
 
-    # 音色名称输入
+    # 音色名稱輸入
     voice_name = st.text_input(
         tr("Voice Name"),
         value=saved_voice_name,
         help=tr("Azure Voice Name Help"),
-        placeholder="zh-CN-YunzeNeural"
+        placeholder="zh-TW-HsiaoChenNeural"
     )
 
-    # 显示常用音色示例
+    # 顯示常用音色示例
     with st.expander(tr("Common Voice Reference"), expanded=False):
         st.write(f"**{tr('Chinese Voices')}:**")
+        st.write(f"• zh-TW-HsiaoChenNeural ({tr('Female Voice')})")
+        st.write(f"• zh-TW-HsiaoYuNeural ({tr('Female Voice')})")
+        st.write(f"• zh-TW-YunJheNeural ({tr('Male Voice')})")
         st.write(f"• zh-CN-XiaoxiaoMultilingualNeural ({tr('Female Voice')}, {tr('Multilingual')})")
-        st.write(f"• zh-CN-YunzeNeural ({tr('Male Voice')})")
-        st.write(f"• zh-CN-YunxiNeural ({tr('Male Voice')})")
-        st.write(f"• zh-CN-XiaochenNeural ({tr('Female Voice')})")
         st.write("")
         st.write(f"**{tr('English Voices')}:**")
         st.write(f"• en-US-AndrewMultilingualNeural ({tr('Male Voice')}, {tr('Multilingual')})")
@@ -735,36 +762,36 @@ def render_azure_speech_settings(tr):
         st.write("")
         st.info(tr("Azure Voices Docs Notice"))
 
-    # 快速选择按钮
+    # 快速選擇按鈕
     st.write(f"**{tr('Quick Select')}:**")
     cols = st.columns(3)
     with cols[0]:
-        if st.button(tr("Chinese Female Voice"), help="zh-CN-XiaoxiaoMultilingualNeural"):
-            voice_name = "zh-CN-XiaoxiaoMultilingualNeural"
+        if st.button("臺灣女聲", help="zh-TW-HsiaoChenNeural"):
+            voice_name = "zh-TW-HsiaoChenNeural"
             st.rerun()
     with cols[1]:
-        if st.button(tr("Chinese Male Voice"), help="zh-CN-YunzeNeural"):
-            voice_name = "zh-CN-YunzeNeural"
+        if st.button("臺灣男聲", help="zh-TW-YunJheNeural"):
+            voice_name = "zh-TW-YunJheNeural"
             st.rerun()
     with cols[2]:
-        if st.button(tr("English Female Voice"), help="en-US-AvaMultilingualNeural"):
+        if st.button("英文女聲", help="en-US-AvaMultilingualNeural"):
             voice_name = "en-US-AvaMultilingualNeural"
             st.rerun()
 
-    # 验证音色名称并显示状态
+    # 驗證音色名稱並顯示狀態
     if voice_name.strip():
-        # 检查是否为有效的Azure音色格式
+        # 檢查是否為有效的Azure音色格式
         if is_valid_azure_voice_name(voice_name):
             st.success(tr("Voice name valid").format(voice=voice_name))
         else:
             st.warning(tr("Voice name format may be invalid").format(voice=voice_name))
             st.info(tr("Azure voice name format notice"))
 
-    # 保存配置
+    # 儲存配置
     config.ui["azure_voice_name"] = voice_name
-    config.ui["voice_name"] = voice_name  # 兼容性
+    config.ui["voice_name"] = voice_name  # 相容性
 
-    # 音量调节
+    # 音量調節
     voice_volume = st.slider(
         tr("Voice Volume"),
         min_value=0,
@@ -776,7 +803,7 @@ def render_azure_speech_settings(tr):
     config.ui["azure_volume"] = voice_volume
     st.session_state['voice_volume'] = voice_volume / 100.0
 
-    # 语速调节
+    # 語速調節
     voice_rate = st.slider(
         tr("Voice Rate"),
         min_value=0.5,
@@ -788,7 +815,7 @@ def render_azure_speech_settings(tr):
     config.ui["azure_rate"] = voice_rate
     st.session_state['voice_rate'] = voice_rate
 
-    # 语调调节
+    # 語調調節
     voice_pitch = st.slider(
         tr("Voice Pitch"),
         min_value=-50,
@@ -798,10 +825,10 @@ def render_azure_speech_settings(tr):
         help=tr("Voice Pitch Help Percent")
     )
     config.ui["azure_pitch"] = voice_pitch
-    # 转换为比例值
+    # 轉換為比例值
     st.session_state['voice_pitch'] = 1.0 + (voice_pitch / 100.0)
 
-    # 显示配置状态
+    # 顯示配置狀態
     if azure_speech_region and azure_speech_key:
         st.success(tr("Azure Speech Services configured"))
     elif not azure_speech_region:
@@ -811,15 +838,15 @@ def render_azure_speech_settings(tr):
 
 
 def render_tencent_tts_settings(tr):
-    """渲染腾讯云 TTS 引擎设置"""
-    # Secret ID 输入
+    """渲染騰訊雲 TTS 引擎設定"""
+    # Secret ID 輸入
     secret_id = st.text_input(
         "Secret ID",
         value=config.tencent.get("secret_id", ""),
         help=tr("Tencent Secret ID Help")
     )
 
-    # Secret Key 输入
+    # Secret Key 輸入
     secret_key = st.text_input(
         "Secret Key",
         value=config.tencent.get("secret_key", ""),
@@ -827,7 +854,7 @@ def render_tencent_tts_settings(tr):
         help=tr("Tencent Secret Key Help")
     )
 
-    # 地域选择
+    # 地域選擇
     region_options = [
         "ap-beijing",
         "ap-shanghai",
@@ -849,39 +876,39 @@ def render_tencent_tts_settings(tr):
         help=tr("Tencent Service Region Help")
     )
 
-    # 音色选择
+    # 音色選擇
     voice_type_options = {
-        "501000": "智斌 - 阅读男声",
-        "501001": "智兰 - 资讯女声",
-        "501002": "智菊 - 阅读女声",
-        "501003": "智宇 - 阅读男声",
-        "501004": "月华 - 聊天女声",
-        "501005": "飞镜 - 聊天男声",
-        "501006": "千嶂 - 聊天男声",
-        "501007": "浅草 - 聊天男声",
-        "501008": "WeJames - 外语男声",
-        "501009": "WeWinny - 外语女声",
-        "601008": "爱小豪 - 聊天男声",
-        "601009": "爱小芊 - 聊天女声",
-        "601010": "爱小娇 - 聊天女声",
-        "601011": "爱小川 - 聊天男声",
-        "601012": "爱小璟 - 特色女声",
-        "601013": "爱小伊 - 阅读女声",
-        "601014": "爱小简 - 聊天男声",
-        "101050": "WeJack - 英文男声",
-        "101055": "智付 - 通用女声",
-        "101013": "智辉 - 新闻男声",
-        "101019": "智彤 - 粤语女声",
-        "101030": "智柯 - 通用男声",
-        "101054": "智友 - 通用男声",
-        "101027": "智梅 - 通用女声",
-        "101026": "智希 - 通用女声",
-        "101004": "智云 - 通用男声",
-        "101015": "智萌 - 男童声",
-        "101011": "智燕 - 新闻女声",
-        "101001": "智瑜 - 情感女声",
-        "101021": "智瑞 - 新闻男声",
-        "101016": "智甜 - 女童声"
+        "501000": "智斌 - 閱讀男聲",
+        "501001": "智蘭 - 資訊女聲",
+        "501002": "智菊 - 閱讀女聲",
+        "501003": "智宇 - 閱讀男聲",
+        "501004": "月華 - 聊天女聲",
+        "501005": "飛鏡 - 聊天男聲",
+        "501006": "千嶂 - 聊天男聲",
+        "501007": "淺草 - 聊天男聲",
+        "501008": "WeJames - 外語男聲",
+        "501009": "WeWinny - 外語女聲",
+        "601008": "愛小豪 - 聊天男聲",
+        "601009": "愛小芊 - 聊天女聲",
+        "601010": "愛小嬌 - 聊天女聲",
+        "601011": "愛小川 - 聊天男聲",
+        "601012": "愛小璟 - 特色女聲",
+        "601013": "愛小伊 - 閱讀女聲",
+        "601014": "愛小簡 - 聊天男聲",
+        "101050": "WeJack - 英文男聲",
+        "101055": "智付 - 通用女聲",
+        "101013": "智輝 - 新聞男聲",
+        "101019": "智彤 - 粵語女聲",
+        "101030": "智柯 - 通用男聲",
+        "101054": "智友 - 通用男聲",
+        "101027": "智梅 - 通用女聲",
+        "101026": "智希 - 通用女聲",
+        "101004": "智雲 - 通用男聲",
+        "101015": "智萌 - 男童聲",
+        "101011": "智燕 - 新聞女聲",
+        "101001": "智瑜 - 情感女聲",
+        "101021": "智瑞 - 新聞男聲",
+        "101016": "智甜 - 女童聲"
     }
     
     saved_voice_type = config.ui.get("tencent_voice_type", "101001")
@@ -895,12 +922,12 @@ def render_tencent_tts_settings(tr):
         help=tr("Select Tencent TTS Voice")
     )
     
-    # 获取实际的音色ID
+    # 獲取實際的音色ID
     voice_type = list(voice_type_options.keys())[
         list(voice_type_options.values()).index(selected_voice_display)
     ]
     
-    # 语速调节
+    # 語速調節
     voice_rate = st.slider(
         tr("Voice Rate"),
         min_value=0.5,
@@ -910,37 +937,37 @@ def render_tencent_tts_settings(tr):
         help=tr("Voice Rate Help 0.5-2.0")
     )
     
-    config.ui["voice_name"] = saved_voice_type  # 兼容性
+    config.ui["voice_name"] = saved_voice_type  # 相容性
     
-    # 显示音色说明
+    # 顯示音色說明
     with st.expander(tr("Tencent Cloud TTS Voice Description"), expanded=False):
         st.write(f"**{tr('Female Voices')}:**")
-        female_voices = [(k, v) for k, v in voice_type_options.items() if "女声" in v]
-        for voice_id, voice_desc in female_voices[:6]:  # 显示前6个
+        female_voices = [(k, v) for k, v in voice_type_options.items() if "女聲" in v]
+        for voice_id, voice_desc in female_voices[:6]:  # 顯示前6個
             st.write(f"• {voice_desc} (ID: {voice_id})")
         
         st.write("")
         st.write(f"**{tr('Male Voices')}:**")
-        male_voices = [(k, v) for k, v in voice_type_options.items() if "男声" in v]
+        male_voices = [(k, v) for k, v in voice_type_options.items() if "男聲" in v]
         for voice_id, voice_desc in male_voices:
             st.write(f"• {voice_desc} (ID: {voice_id})")
         
         st.write("")
         st.info(tr("Tencent More Voices Notice"))
     
-    # 保存配置
+    # 儲存配置
     config.tencent["secret_id"] = secret_id
     config.tencent["secret_key"] = secret_key
     config.tencent["region"] = region
     config.ui["tencent_voice_type"] = voice_type
     config.ui["tencent_rate"] = voice_rate
-    config.ui["voice_name"] = saved_voice_type #兼容性
+    config.ui["voice_name"] = saved_voice_type #相容性
 
 
 def render_qwen3_tts_settings(tr):
-    """渲染 Qwen3 TTS 设置"""
+    """渲染 Qwen3 TTS 設定"""
     api_key = st.text_input(
-        "API Key",
+        tr("API Key"),
         value=config.tts_qwen.get("api_key", ""),
         type="password",
         help=tr("Qwen DashScope API Key Help")
@@ -952,39 +979,39 @@ def render_qwen3_tts_settings(tr):
         help=tr("Qwen TTS Model Help")
     )
 
-    # Qwen3 TTS 音色选项 - 中文名: 英文参数
+    # Qwen3 TTS 音色選項 - 中文名: 英文引數
     voice_options = {
-        "芊悦": "Cherry",
+        "芊悅": "Cherry",
         "晨煦": "Ethan",
-        "不吃鱼": "Nofish",
+        "不吃魚": "Nofish",
         "詹妮弗": "Jennifer",
         "甜茶": "Ryan",
         "卡捷琳娜": "Katerina",
-        "墨讲师": "Elias",
+        "墨講師": "Elias",
         "上海-阿珍": "Jada",
-        "北京-晓东": "Dylan",
-        "四川-晴儿": "Sunny",
+        "北京-曉東": "Dylan",
+        "四川-晴兒": "Sunny",
         "南京-老李": "Li",
-        "陕西-秦川": "Marcus",
-        "闽南-阿杰": "Roy",
+        "陝西-秦川": "Marcus",
+        "閩南-阿杰": "Roy",
         "天津-李彼得": "Peter",
-        "粤语-阿强": "Rocky",
-        "粤语-阿清": "Kiki",
+        "粵語-阿強": "Rocky",
+        "粵語-阿清": "Kiki",
         "四川-程川": "Eric"
     }
     
-    # 显示给用户的中文名称列表
+    # 顯示給使用者的中文名稱列表
     display_names = list(voice_options.keys())
     saved_voice_param = config.ui.get("qwen_voice_type", "Cherry")
     
-    # 如果保存的英文参数不在选项中，查找对应的中文名称
-    saved_display_name = "芊悦"  # 默认值
+    # 如果儲存的英文引數不在選項中，查詢對應的中文名稱
+    saved_display_name = "芊悅"  # 預設值
     for chinese_name, english_param in voice_options.items():
         if english_param == saved_voice_param:
             saved_display_name = chinese_name
             break
     
-    # 如果保存的音色不在选项中，添加到自定义选项
+    # 如果儲存的音色不在選項中，新增到自定義選項
     if saved_display_name not in display_names:
         display_names.append(saved_display_name)
         voice_options[saved_display_name] = saved_voice_param
@@ -996,7 +1023,7 @@ def render_qwen3_tts_settings(tr):
         help=tr("Select Qwen3 TTS Voice")
     )
     
-    # 获取对应的英文参数
+    # 獲取對應的英文引數
     voice_type = voice_options.get(selected_display_name, "Cherry")
 
     voice_rate = st.slider(
@@ -1008,16 +1035,16 @@ def render_qwen3_tts_settings(tr):
         help=tr("Voice Rate Help 0.5-2.0")
     )
 
-    # 保存配置
+    # 儲存配置
     config.tts_qwen["api_key"] = api_key
     config.tts_qwen["model_name"] = model_name
     config.ui["qwen_voice_type"] = voice_type
     config.ui["qwen3_rate"] = voice_rate
-    config.ui["voice_name"] = voice_type #兼容性
+    config.ui["voice_name"] = voice_type #相容性
 
 
 def render_indextts_tts_settings(tr):
-    """渲染 IndexTTS-1.5 TTS 设置"""
+    """渲染 IndexTTS-1.5 TTS 設定"""
     # API 地址配置
     api_url = st.text_input(
         tr("API URL"),
@@ -1045,7 +1072,7 @@ def render_indextts_tts_settings(tr):
         help=tr("Inference Mode Help")
     )][0]
     
-    # 高级参数折叠面板
+    # 高階引數摺疊面板
     with st.expander(tr("Advanced Parameters"), expanded=False):
         col1, col2 = st.columns(2)
         
@@ -1102,11 +1129,11 @@ def render_indextts_tts_settings(tr):
                 help=tr("Enable Sampling Help")
             )
     
-    # 显示使用说明
+    # 顯示使用說明
     with st.expander(tr("IndexTTS Usage Instructions Title"), expanded=False):
         st.markdown(tr("IndexTTS Usage Instructions"))
     
-    # 保存配置
+    # 儲存配置
     config.indextts["api_url"] = api_url
     config.indextts["reference_audio_source"] = reference_audio_source
     config.indextts["reference_audio"] = reference_audio
@@ -1118,13 +1145,13 @@ def render_indextts_tts_settings(tr):
     config.indextts["repetition_penalty"] = repetition_penalty
     config.indextts["do_sample"] = do_sample
     
-    # 保存 voice_name 用于兼容性
+    # 儲存 voice_name 用於相容性
     if reference_audio:
         config.ui["voice_name"] = f"{config.INDEXTTS_VOICE_PREFIX}{reference_audio}"
 
 
 def render_indextts2_tts_settings(tr):
-    """渲染 IndexTTS-2 TTS 设置"""
+    """渲染 IndexTTS-2 TTS 設定"""
     api_url = st.text_input(
         tr("API URL"),
         value=config.indextts2.get("api_url", "http://192.168.3.6:7863/tts"),
@@ -1335,7 +1362,7 @@ def render_indextts2_tts_settings(tr):
 
 
 def render_omnivoice_tts_settings(tr):
-    """渲染 OmniVoice TTS 设置"""
+    """渲染 OmniVoice TTS 設定"""
     omnivoice_config = config.omnivoice
 
     api_url = st.text_input(
@@ -1477,9 +1504,9 @@ def render_omnivoice_tts_settings(tr):
 
 
 def render_doubaotts_settings(tr):
-    """渲染豆包语音 TTS 设置"""
+    """渲染豆包語音 TTS 設定"""
     api_key = st.text_input(
-        "API Key",
+        tr("API Key"),
         value=config.doubaotts.get("api_key", ""),
         type="password",
         help=tr("Doubao API Key Help")
@@ -1491,14 +1518,14 @@ def render_doubaotts_settings(tr):
     cluster = config.doubaotts.get("cluster", "volcano_tts")
 
     with st.expander(tr("Doubao Legacy Credentials"), expanded=False):
-        # AK 输入
+        # AK 輸入
         ak = st.text_input(
             "Access Key",
             value=ak,
             help=tr("Volcengine Access Key Help")
         )
 
-        # SK 输入
+        # SK 輸入
         sk = st.text_input(
             "Secret Key",
             value=sk,
@@ -1506,14 +1533,14 @@ def render_doubaotts_settings(tr):
             help=tr("Volcengine Secret Key Help")
         )
 
-        # AppID 输入
+        # AppID 輸入
         appid = st.text_input(
             "AppID",
             value=appid,
             help=tr("Doubao AppID Help")
         )
 
-        # Token 输入
+        # Token 輸入
         token = st.text_input(
             "Token",
             value=token,
@@ -1521,110 +1548,110 @@ def render_doubaotts_settings(tr):
             help=tr("Doubao Token Help")
         )
 
-        # 集群配置
+        # 叢集配置
         cluster = st.text_input(
             tr("Cluster"),
             value=cluster,
             help=tr("Doubao Cluster Help")
         )
 
-    # 音色选择
-    # 在线音色列表（从文档中提取）
+    # 音色選擇
+    # 線上音色列表（從文件中提取）
     voice_options = {
-        "BV700_V2_streaming": "灿灿 2.0",
-        "BV705_streaming": "炀炀",
-        "BV701_V2_streaming": "擎苍 2.0",
-        "BV001_V2_streaming": "通用女声 2.0",
-        "BV700_streaming": "灿灿",
+        "BV700_V2_streaming": "燦燦 2.0",
+        "BV705_streaming": "煬煬",
+        "BV701_V2_streaming": "擎蒼 2.0",
+        "BV001_V2_streaming": "通用女聲 2.0",
+        "BV700_streaming": "燦燦",
         "BV406_V2_streaming": "超自然音色-梓梓2.0",
         "BV406_streaming": "超自然音色-梓梓",
         "BV407_V2_streaming": "超自然音色-燃燃2.0",
         "BV407_streaming": "超自然音色-燃燃",
-        "BV001_streaming": "通用女声",
-        "BV002_streaming": "通用男声",
-        "BV701_streaming": "擎苍",
-        "BV123_streaming": "阳光青年",
-        "BV120_streaming": "反卷青年",
-        "BV119_streaming": "通用赘婿",
-        "BV115_streaming": "古风少御",
-        "BV107_streaming": "霸气青叔",
-        "BV100_streaming": "质朴青年",
-        "BV104_streaming": "温柔淑女",
-        "BV004_streaming": "开朗青年",
-        "BV113_streaming": "甜宠少御",
+        "BV001_streaming": "通用女聲",
+        "BV002_streaming": "通用男聲",
+        "BV701_streaming": "擎蒼",
+        "BV123_streaming": "陽光青年",
+        "BV120_streaming": "反捲青年",
+        "BV119_streaming": "通用贅婿",
+        "BV115_streaming": "古風少御",
+        "BV107_streaming": "霸氣青叔",
+        "BV100_streaming": "質樸青年",
+        "BV104_streaming": "溫柔淑女",
+        "BV004_streaming": "開朗青年",
+        "BV113_streaming": "甜寵少御",
         "BV102_streaming": "儒雅青年",
         "BV405_streaming": "甜美小源",
-        "BV007_streaming": "亲切女声",
-        "BV009_streaming": "知性女声",
-        "BV419_streaming": "诚诚",
+        "BV007_streaming": "親切女聲",
+        "BV009_streaming": "知性女聲",
+        "BV419_streaming": "誠誠",
         "BV415_streaming": "童童",
-        "BV008_streaming": "亲切男声",
-        "BV408_streaming": "译制片男声",
-        "BV426_streaming": "懒小羊",
-        "BV428_streaming": "清新文艺女声",
-        "BV403_streaming": "鸡汤女声",
+        "BV008_streaming": "親切男聲",
+        "BV408_streaming": "譯製片男聲",
+        "BV426_streaming": "懶小羊",
+        "BV428_streaming": "清新文藝女聲",
+        "BV403_streaming": "雞湯女聲",
         "BV158_streaming": "智慧老者",
-        "BV157_streaming": "慈爱姥姥",
-        "BR001_streaming": "说唱小哥",
-        "BV410_streaming": "活力解说男",
-        "BV411_streaming": "影视解说小帅",
-        "BV437_streaming": "解说小帅-多情感",
-        "BV412_streaming": "影视解说小美",
-        "BV159_streaming": "纨绔青年",
+        "BV157_streaming": "慈愛姥姥",
+        "BR001_streaming": "說唱小哥",
+        "BV410_streaming": "活力解說男",
+        "BV411_streaming": "影視解說小帥",
+        "BV437_streaming": "解說小帥-多情感",
+        "BV412_streaming": "影視解說小美",
+        "BV159_streaming": "紈絝青年",
         "BV418_streaming": "直播一姐",
-        "BV142_streaming": "沉稳解说男",
-        "BV143_streaming": "潇洒青年",
-        "BV056_streaming": "阳光男声",
-        "BV005_streaming": "活泼女声",
-        "BV064_streaming": "小萝莉",
-        "BV051_streaming": "奶气萌娃",
-        "BV063_streaming": "动漫海绵",
-        "BV417_streaming": "动漫海星",
-        "BV050_streaming": "动漫小新",
-        "BV061_streaming": "天才童声",
-        "BV401_streaming": "促销男声",
-        "BV402_streaming": "促销女声",
-        "BV006_streaming": "磁性男声",
-        "BV011_streaming": "新闻女声",
-        "BV012_streaming": "新闻男声",
-        "BV034_streaming": "知性姐姐-双语",
-        "BV033_streaming": "温柔小哥",
-        "BV511_streaming": "慵懒女声-Ava",
-        "BV505_streaming": "议论女声-Alicia",
-        "BV138_streaming": "情感女声-Lawrence",
-        "BV027_streaming": "美式女声-Amelia",
-        "BV502_streaming": "讲述女声-Amanda",
-        "BV503_streaming": "活力女声-Ariana",
-        "BV504_streaming": "活力男声-Jackson",
+        "BV142_streaming": "沉穩解說男",
+        "BV143_streaming": "瀟灑青年",
+        "BV056_streaming": "陽光男聲",
+        "BV005_streaming": "活潑女聲",
+        "BV064_streaming": "小蘿莉",
+        "BV051_streaming": "奶氣萌娃",
+        "BV063_streaming": "動漫海綿",
+        "BV417_streaming": "動漫海星",
+        "BV050_streaming": "動漫小新",
+        "BV061_streaming": "天才童聲",
+        "BV401_streaming": "促銷男聲",
+        "BV402_streaming": "促銷女聲",
+        "BV006_streaming": "磁性男聲",
+        "BV011_streaming": "新聞女聲",
+        "BV012_streaming": "新聞男聲",
+        "BV034_streaming": "知性姐姐-雙語",
+        "BV033_streaming": "溫柔小哥",
+        "BV511_streaming": "慵懶女聲-Ava",
+        "BV505_streaming": "議論女聲-Alicia",
+        "BV138_streaming": "情感女聲-Lawrence",
+        "BV027_streaming": "美式女聲-Amelia",
+        "BV502_streaming": "講述女聲-Amanda",
+        "BV503_streaming": "活力女聲-Ariana",
+        "BV504_streaming": "活力男聲-Jackson",
         "BV421_streaming": "天才少女",
         "BV702_streaming": "Stefan",
         "BV506_streaming": "天真萌娃-Lily",
-        "BV040_streaming": "亲切女声-Anna",
-        "BV516_streaming": "澳洲男声-Henry",
-        "BV520_streaming": "元气少女",
+        "BV040_streaming": "親切女聲-Anna",
+        "BV516_streaming": "澳洲男聲-Henry",
+        "BV520_streaming": "元氣少女",
         "BV521_streaming": "萌系少女",
-        "BV522_streaming": "气质女声",
-        "BV524_streaming": "日语男声",
-        "BV531_streaming": "活力男声Carlos（巴西地区）",
-        "BV530_streaming": "活力女声（巴西地区）",
-        "BV065_streaming": "气质御姐（墨西哥地区）",
-        "BV021_streaming": "东北老铁",
-        "BV020_streaming": "东北丫头",
-        "BV704_streaming": "方言灿灿",
-        "BV210_streaming": "西安佟掌柜",
-        "BV217_streaming": "沪上阿姐",
-        "BV213_streaming": "广西表哥",
-        "BV025_streaming": "甜美台妹",
-        "BV227_streaming": "台普男声",
-        "BV026_streaming": "港剧男神",
-        "BV424_streaming": "广东女仔",
-        "BV212_streaming": "相声演员",
-        "BV019_streaming": "重庆小伙",
-        "BV221_streaming": "四川甜妹儿",
-        "BV423_streaming": "重庆幺妹儿",
-        "BV214_streaming": "乡村企业家",
+        "BV522_streaming": "氣質女聲",
+        "BV524_streaming": "日語男聲",
+        "BV531_streaming": "活力男聲Carlos（巴西地區）",
+        "BV530_streaming": "活力女聲（巴西地區）",
+        "BV065_streaming": "氣質御姐（墨西哥地區）",
+        "BV021_streaming": "東北老鐵",
+        "BV020_streaming": "東北丫頭",
+        "BV704_streaming": "方言燦燦",
+        "BV210_streaming": "西安佟掌櫃",
+        "BV217_streaming": "滬上阿姐",
+        "BV213_streaming": "廣西表哥",
+        "BV025_streaming": "甜美臺妹",
+        "BV227_streaming": "臺普男聲",
+        "BV026_streaming": "港劇男神",
+        "BV424_streaming": "廣東女仔",
+        "BV212_streaming": "相聲演員",
+        "BV019_streaming": "重慶小夥",
+        "BV221_streaming": "四川甜妹兒",
+        "BV423_streaming": "重慶么妹兒",
+        "BV214_streaming": "鄉村企業家",
         "BV226_streaming": "湖南妹坨",
-        "BV216_streaming": "长沙靓女"
+        "BV216_streaming": "長沙靚女"
     }
     
     saved_voice_type = config.ui.get("doubaotts_voice_type", "BV700_streaming")
@@ -1638,17 +1665,17 @@ def render_doubaotts_settings(tr):
         help=tr("Select Doubao TTS Voice")
     )
     
-    # 获取实际的音色ID
+    # 獲取實際的音色ID
     voice_type = list(voice_options.keys())[
         list(voice_options.values()).index(selected_voice_display)
     ]
     
-    # 高级参数折叠面板
+    # 高階引數摺疊面板
     with st.expander(tr("Advanced Parameters"), expanded=False):
         col1, col2 = st.columns(2)
         
         with col1:
-            # 语速调节
+            # 語速調節
             voice_rate = st.slider(
                 tr("Voice Rate"),
                 min_value=0.2,
@@ -1658,7 +1685,7 @@ def render_doubaotts_settings(tr):
                 help=tr("Voice Rate Help 0.2-3.0")
             )
             
-            # 音量调节
+            # 音量調節
             voice_volume = st.slider(
                 tr("Voice Volume"),
                 min_value=0.1,
@@ -1669,7 +1696,7 @@ def render_doubaotts_settings(tr):
             )
         
         with col2:
-            # 音高调节
+            # 音高調節
             voice_pitch = st.slider(
                 tr("Voice Pitch"),
                 min_value=0.5,
@@ -1679,7 +1706,7 @@ def render_doubaotts_settings(tr):
                 help=tr("Voice Pitch Help 0.5-1.5")
             )
             
-            # 句尾静音时长
+            # 句尾靜音時長
             silence_duration = st.slider(
                 tr("Sentence Silence Duration"),
                 min_value=0.0,
@@ -1689,7 +1716,7 @@ def render_doubaotts_settings(tr):
                 help=tr("Sentence Silence Duration Help")
             )
     
-    # 显示API Key申请流程
+    # 顯示API Key申請流程
     with st.expander(tr("Doubao TTS API Key Application Process"), expanded=False):
         st.write(f"**{tr('Application Steps')}:**")
         st.write(tr("Doubao TTS Step 1"))
@@ -1702,7 +1729,7 @@ def render_doubaotts_settings(tr):
         st.write("")
         st.info(tr("Doubao TTS Fill Credentials Notice"))
     
-    # 保存配置
+    # 儲存配置
     config.doubaotts["api_key"] = api_key
     config.doubaotts["ak"] = ak
     config.doubaotts["sk"] = sk
@@ -1714,10 +1741,10 @@ def render_doubaotts_settings(tr):
     config.doubaotts["silence_duration"] = silence_duration
     config.ui["doubaotts_voice_type"] = voice_type
     config.ui["doubaotts_rate"] = voice_rate
-    config.ui["voice_name"] = voice_type # 兼容性
-    st.session_state['voice_rate'] = voice_rate # 确保语速参数被保存到session state
+    config.ui["voice_name"] = voice_type # 相容性
+    st.session_state['voice_rate'] = voice_rate # 確保語速引數被儲存到session state
 
-    # 显示配置状态
+    # 顯示配置狀態
     if api_key or (appid and token):
         st.success(tr("Doubao TTS configured"))
     else:
@@ -1725,21 +1752,21 @@ def render_doubaotts_settings(tr):
 
 
 def render_voice_preview_new(tr, selected_engine):
-    """渲染新的语音试听功能"""
+    """渲染新的語音試聽功能"""
     if st.button(tr("Preview Voice Synthesis"), use_container_width=True):
         play_content = tr("Voice Preview Sample")
 
-        # 根据选择的引擎获取对应的语音配置
+        # 根據選擇的引擎獲取對應的語音配置
         voice_name = ""
         voice_rate = 1.0
         voice_pitch = 1.0
 
         if selected_engine == "edge_tts":
-            voice_name = config.ui.get("edge_voice_name", "zh-CN-XiaoyiNeural-Female")
+            voice_name = config.ui.get("edge_voice_name", "zh-TW-HsiaoChenNeural-Female")
             voice_rate = config.ui.get("edge_rate", 1.0)
             voice_pitch = 1.0 + (config.ui.get("edge_pitch", 0) / 100.0)
         elif selected_engine == "azure_speech":
-            voice_name = config.ui.get("azure_voice_name", "zh-CN-XiaoxiaoMultilingualNeural")
+            voice_name = config.ui.get("azure_voice_name", "zh-TW-HsiaoChenNeural")
             voice_rate = config.ui.get("azure_rate", 1.0)
             voice_pitch = 1.0 + (config.ui.get("azure_pitch", 0) / 100.0)
         elif selected_engine == "soulvoice":
@@ -1749,29 +1776,29 @@ def render_voice_preview_new(tr, selected_engine):
                     voice_name = f"soulvoice:{voice_uri}"
                 else:
                     voice_name = voice_uri if voice_uri.startswith("soulvoice:") else f"soulvoice:{voice_uri}"
-            voice_rate = 1.0  # SoulVoice 使用默认语速
-            voice_pitch = 1.0  # SoulVoice 不支持音调调节
+            voice_rate = 1.0  # SoulVoice 使用預設語速
+            voice_pitch = 1.0  # SoulVoice 不支援音調調節
         elif selected_engine == "tencent_tts":
             voice_type = config.ui.get("tencent_voice_type", "101001")
             voice_name = f"tencent:{voice_type}"
             voice_rate = config.ui.get("tencent_rate", 1.0)
-            voice_pitch = 1.0  # 腾讯云 TTS 不支持音调调节
+            voice_pitch = 1.0  # 騰訊雲 TTS 不支援音調調節
         elif selected_engine == "qwen3_tts":
             vt = config.ui.get("qwen_voice_type", "Cherry")
             voice_name = f"qwen3:{vt}"
             voice_rate = config.ui.get("qwen3_rate", 1.0)
-            voice_pitch = 1.0  # Qwen3 TTS 不支持音调调节
+            voice_pitch = 1.0  # Qwen3 TTS 不支援音調調節
         elif selected_engine == config.INDEXTTS_ENGINE:
             reference_audio = config.indextts.get("reference_audio", "")
             if reference_audio:
                 voice_name = f"{config.INDEXTTS_VOICE_PREFIX}{reference_audio}"
-            voice_rate = 1.0  # IndexTTS-1.5 不支持速度调节
-            voice_pitch = 1.0  # IndexTTS-1.5 不支持音调调节
+            voice_rate = 1.0  # IndexTTS-1.5 不支援速度調節
+            voice_pitch = 1.0  # IndexTTS-1.5 不支援音調調節
         elif selected_engine == config.INDEXTTS2_ENGINE:
             reference_audio = config.indextts2.get("reference_audio", "")
             if reference_audio:
                 voice_name = f"{config.INDEXTTS2_VOICE_PREFIX}{reference_audio}"
-            voice_rate = 1.0  # IndexTTS-2 使用自身生成参数
+            voice_rate = 1.0  # IndexTTS-2 使用自身生成引數
             voice_pitch = 1.0
         elif selected_engine == config.OMNIVOICE_ENGINE:
             mode = config.omnivoice.get("mode", "auto")
@@ -1786,7 +1813,7 @@ def render_voice_preview_new(tr, selected_engine):
             voice_type = config.ui.get("doubaotts_voice_type", "BV700_streaming")
             voice_name = voice_type
             voice_rate = config.ui.get("doubaotts_rate", 1.0)
-            voice_pitch = 1.0  # 豆包语音 TTS 不支持音调调节
+            voice_pitch = 1.0  # 豆包語音 TTS 不支援音調調節
 
         if not voice_name:
             st.error(tr("Please configure voice settings first"))
@@ -1814,12 +1841,12 @@ def render_voice_preview_new(tr, selected_engine):
             if sub_maker and os.path.exists(audio_file):
                 st.success(tr("Voice synthesis successful"))
 
-                # 播放音频
+                # 播放音訊
                 with open(audio_file, 'rb') as audio_file_obj:
                     audio_bytes = audio_file_obj.read()
                     st.audio(audio_bytes, format=audio_format)
 
-                # 清理临时文件
+                # 清理臨時檔案
                 try:
                     os.remove(audio_file)
                 except:
@@ -1829,7 +1856,7 @@ def render_voice_preview_new(tr, selected_engine):
 
 
 def render_azure_v2_settings(tr):
-    """渲染Azure V2语音设置（保留兼容性）"""
+    """渲染Azure V2語音設定（保留相容性）"""
     saved_azure_speech_region = config.azure.get("speech_region", "")
     saved_azure_speech_key = config.azure.get("speech_key", "")
 
@@ -1848,8 +1875,8 @@ def render_azure_v2_settings(tr):
 
 
 def render_voice_parameters(tr, voice_name):
-    """渲染语音参数设置（保留兼容性）"""
-    # 音量 - 使用统一的默认值
+    """渲染語音引數設定（保留相容性）"""
+    # 音量 - 使用統一的預設值
     voice_volume = st.slider(
         tr("Speech Volume"),
         min_value=AudioVolumeDefaults.MIN_VOLUME,
@@ -1860,22 +1887,22 @@ def render_voice_parameters(tr, voice_name):
     )
     st.session_state['voice_volume'] = voice_volume
 
-    # 检查是否为 SoulVoice 引擎
+    # 檢查是否為 SoulVoice 引擎
     is_soulvoice = voice.is_soulvoice_voice(voice_name)
 
-    # 语速
+    # 語速
     if is_soulvoice:
-        # SoulVoice 支持更精细的语速控制
+        # SoulVoice 支援更精細的語速控制
         voice_rate = st.slider(
             tr("Speech Rate"),
             min_value=0.5,
             max_value=2.0,
             value=1.0,
             step=0.1,
-            help="SoulVoice 语音速度控制"
+            help="SoulVoice 語音速度控制"
         )
     else:
-        # Azure TTS 使用预设选项
+        # Azure TTS 使用預設選項
         voice_rate = st.selectbox(
             tr("Speech Rate"),
             options=[0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.5, 1.8, 2.0],
@@ -1883,7 +1910,7 @@ def render_voice_parameters(tr, voice_name):
         )
     st.session_state['voice_rate'] = voice_rate
 
-    # 音调 - SoulVoice 不支持音调调节
+    # 音調 - SoulVoice 不支援音調調節
     if not is_soulvoice:
         voice_pitch = st.selectbox(
             tr("Speech Pitch"),
@@ -1892,15 +1919,15 @@ def render_voice_parameters(tr, voice_name):
         )
         st.session_state['voice_pitch'] = voice_pitch
     else:
-        # SoulVoice 不支持音调调节，设置默认值
+        # SoulVoice 不支援音調調節，設定預設值
         st.session_state['voice_pitch'] = 1.0
         st.info(tr("SoulVoice pitch not supported"))
 
 
 def render_voice_preview(tr, voice_name):
-    """渲染语音试听功能"""
+    """渲染語音試聽功能"""
     if st.button(tr("Play Voice")):
-        play_content = "感谢关注 NarratoAI，有任何问题或建议，可以关注微信公众号，求助或讨论"
+        play_content = "感謝使用一站式影音工作台，有任何問題或建議，都可以留下回饋或直接調整設定。"
         if not play_content:
             play_content = st.session_state.get('video_script', '')
         if not play_content:
@@ -1918,7 +1945,7 @@ def render_voice_preview(tr, voice_name):
                 voice_file=audio_file,
             )
 
-            # 如果语音文件生成失败，使用默认内容重试
+            # 如果語音檔案生成失敗，使用預設內容重試
             if not sub_maker:
                 play_content = "This is a example voice. if you hear this, the voice synthesis failed with the original content."
                 sub_maker = voice.tts(
@@ -1939,7 +1966,7 @@ def render_voice_preview(tr, voice_name):
 
 
 def render_bgm_settings(tr):
-    """渲染背景音乐设置"""
+    """渲染背景音樂設定"""
     saved_bgm_file = st.session_state.get('bgm_file', '')
     saved_bgm_source = st.session_state.get('bgm_source', 'resource')
     if st.session_state.get('bgm_type') == "":
@@ -1959,7 +1986,6 @@ def render_bgm_settings(tr):
         saved_bgm_source,
         tr,
     )
-    st.session_state["bgm_source_selection"] = default_bgm_source
 
     st.markdown(f"**{tr('Background Music')}**")
     bgm_source = st.pills(
@@ -2042,7 +2068,7 @@ def render_bgm_settings(tr):
     st.session_state['bgm_file'] = bgm_file if bgm_type else ""
     st.session_state['bgm_name'] = bgm_name if bgm_type else ""
 
-    # 背景音乐音量 - 使用统一的默认值
+    # 背景音樂音量 - 使用統一的預設值
     bgm_volume = st.slider(
         tr("Background Music Volume"),
         min_value=AudioVolumeDefaults.MIN_VOLUME,
@@ -2055,7 +2081,7 @@ def render_bgm_settings(tr):
 
 
 def get_audio_params():
-    """获取音频参数"""
+    """獲取音訊引數"""
     return {
         'voice_name': config.ui.get("voice_name", ""),
         'voice_volume': st.session_state.get('voice_volume', AudioVolumeDefaults.VOICE_VOLUME),
